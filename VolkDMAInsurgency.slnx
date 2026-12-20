@@ -2,5 +2,8 @@
   <Configurations>
     <Platform Name="x64" />
   </Configurations>
+  <Folder Name="/VolkBuild/">
+    <File Path="external/VolkBuild/VolkBuild.props" />
+  </Folder>
   <Project Path="VolkDMAInsurgency.vcxproj" Id="99e5f47d-ff7a-465f-9f38-e0a48fbb928f" />
 </Solution>

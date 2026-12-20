@@ -1,3 +1,6 @@
 [submodule "external/VolkBuild"]
 	path = external/VolkBuild
 	url = https://github.com/lyk64/VolkBuild
+[submodule "external/VolkLog"]
+	path = external/VolkLog
+	url = https://github.com/lyk64/VolkLog

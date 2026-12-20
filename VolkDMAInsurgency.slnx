@@ -5,5 +5,8 @@
   <Folder Name="/VolkBuild/">
     <File Path="external/VolkBuild/VolkBuild.props" />
   </Folder>
+  <Folder Name="/VolkLog/">
+    <File Path="external/VolkLog/VolkLog.props" />
+  </Folder>
   <Project Path="VolkDMAInsurgency.vcxproj" Id="99e5f47d-ff7a-465f-9f38-e0a48fbb928f" />
 </Solution>

@@ -1,0 +1,6 @@
+<Project>
+  <!-- Every project in this build, the libraries included, uses this copy of VolkLog. -->
+  <PropertyGroup>
+    <VolkLogDir>$(MSBuildThisFileDirectory)external\VolkLog\</VolkLogDir>
+  </PropertyGroup>
+</Project>

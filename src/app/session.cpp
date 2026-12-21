@@ -10,6 +10,7 @@
 #include "core/offsets.hh"
 #include "sdk/clientstate.hh"
 #include "sdk/entitylist.hh"
+#include "sdk/viewsetup.hh"
 
 static constexpr volk::log::Logger logger{ "insurgency.session" };
 
@@ -43,22 +44,23 @@ void Session::run(std::stop_token st) {
     const volk::dma::IoContext::Binding binding(io_context);
 
     while (!st.stop_requested()) {
-        const volk::dma::Task task = update_players();
+        const volk::dma::Task task = update_snapshot();
         io_context.pump();
 
-        std::this_thread::sleep_for(std::chrono::milliseconds{ 1 });
+        if (!snapshot.load()->local_player)
+            std::this_thread::sleep_for(std::chrono::milliseconds{ 1 });
     }
 }
 
-volk::dma::Task Session::update_players() {
-    players.store(std::make_shared<const Players>(co_await read_players()));
+volk::dma::Task Session::update_snapshot() {
+    snapshot.store(std::make_shared<const Snapshot>(co_await read_snapshot()));
 }
 
-volk::dma::ValueTask<Players> Session::read_players() const {
+volk::dma::ValueTask<Snapshot> Session::read_snapshot() const {
     constexpr int32_t max_players = 49;
 
     const auto client_state = co_await volk::dma::read<uint32_t>(engine + Offsets::Engine::ClientState);
-    if (!client_state) co_return Players{};
+    if (!client_state) co_return Snapshot{};
 
     SignonState signon_state{};
     int32_t player_slot{};
@@ -70,7 +72,7 @@ volk::dma::ValueTask<Players> Session::read_players() const {
         g.read(client_state + Offsets::CClientState::m_nMaxClients, &max_clients);
         co_await g;
     }
-    if (signon_state != SignonState::Full || max_clients < 1 || max_clients > max_players) co_return Players{};
+    if (signon_state != SignonState::Full || max_clients < 1 || max_clients > max_players) co_return Snapshot{};
 
     const uint64_t first_player = client + Offsets::Client::s_EntityList + Offsets::CBaseEntityList::m_EntPtrArray + sizeof(CEntInfo);
     const auto slots = co_await volk::dma::read_array<CEntInfo>(first_player, static_cast<size_t>(max_clients));
@@ -83,16 +85,32 @@ volk::dma::ValueTask<Players> Session::read_players() const {
         connected.push_back({ .address = info.m_pEntity });
     }
 
-    volk::dma::Gather g;
-    for (auto& player : connected) player.gather(g);
-    co_await g;
+    {
+        volk::dma::Gather g;
+        for (auto& player : connected) player.gather(g);
+        co_await g;
+    }
 
-    Players result;
+    Snapshot result;
     for (const auto& player : connected) {
         if (player.address == local_address)
-            result.local = player;
+            result.local_player = player;
         else if (player.is_alive() && !player.m_bDormant)
-            result.others.push_back(player);
+            result.players.push_back(player);
     }
+
+    const uint64_t view_render = client + Offsets::Client::g_ViewRender;
+    CViewSetup view;
+    CViewSetup current_view;
+    {
+        volk::dma::Gather g;
+        view.gather(g, view_render + Offsets::CViewRender::m_View);
+        current_view.gather(g, view_render + Offsets::CViewRender::m_CurrentView);
+        for (auto& player : result.players) player.gather_bones(g);
+        co_await g;
+    }
+
+    const bool drawing_hud = current_view.m_flAspectRatio <= 0.0f;
+    result.view_matrix = (drawing_hud ? view : current_view).world_to_screen_matrix();
     co_return result;
 }

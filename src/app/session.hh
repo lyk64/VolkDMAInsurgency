@@ -10,11 +10,13 @@
 #include "VolkDMA/coroutine.hh"
 #include "VolkDMA/iocontext.hh"
 #include "VolkDMA/process.hh"
+#include "VolkMath/math.hh"
 #include "sdk/insplayer.hh"
 
-struct Players {
-    std::optional<C_INSPlayer> local;
-    std::vector<C_INSPlayer> others;
+struct Snapshot {
+    volk::math::Mat4x4f view_matrix;
+    std::optional<C_INSPlayer> local_player;
+    std::vector<C_INSPlayer> players;
 };
 
 class Session {
@@ -23,11 +25,11 @@ public:
 
     void run(std::stop_token st);
 
-    std::atomic<std::shared_ptr<const Players>> players;
+    std::atomic<std::shared_ptr<const Snapshot>> snapshot;
 
 private:
-    [[nodiscard]] volk::dma::Task update_players();
-    [[nodiscard]] volk::dma::ValueTask<Players> read_players() const;
+    [[nodiscard]] volk::dma::Task update_snapshot();
+    [[nodiscard]] volk::dma::ValueTask<Snapshot> read_snapshot() const;
 
     uint64_t client;
     uint64_t engine;

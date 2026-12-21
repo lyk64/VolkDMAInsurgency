@@ -46,17 +46,22 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\app\session.cpp" />
+    <ClCompile Include="src\gui\draw.cpp" />
     <ClCompile Include="src\gui\render.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\sdk\insplayer.cpp" />
+    <ClCompile Include="src\sdk\viewsetup.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\app\session.hh" />
     <ClInclude Include="src\core\math_aliases.hh" />
     <ClInclude Include="src\core\offsets.hh" />
+    <ClInclude Include="src\gui\draw.hh" />
     <ClInclude Include="src\sdk\clientstate.hh" />
     <ClInclude Include="src\sdk\entitylist.hh" />
     <ClInclude Include="src\sdk\insplayer.hh" />
+    <ClInclude Include="src\sdk\matrix3x4.hh" />
+    <ClInclude Include="src\sdk\viewsetup.hh" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

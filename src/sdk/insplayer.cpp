@@ -6,6 +6,18 @@ void C_INSPlayer::gather(volk::dma::Gather& g) {
     g.read(address + Offsets::C_BaseEntity::m_bDormant, &m_bDormant);
     g.read(address + Offsets::C_BaseEntity::m_iTeamNum, &m_iTeamNum);
     g.read(address + Offsets::C_BaseEntity::m_iHealth, &m_iHealth);
+    g.read(address + Offsets::C_BaseEntity::m_vecViewOffset, &m_vecViewOffset);
     g.read(address + Offsets::C_BaseEntity::m_vecOrigin, &m_vecOrigin);
     g.read(address + Offsets::C_BaseEntity::m_lifeState, &m_lifeState);
+    g.read(address + Offsets::C_BaseAnimating::m_BoneAccessor + Offsets::CBoneAccessor::m_pBones, &m_pBones);
+}
+
+void C_INSPlayer::gather_bones(volk::dma::Gather& g) {
+    if (m_pBones) g.read(m_pBones, &body_bones);
+}
+
+bool C_INSPlayer::has_current_bones() const noexcept {
+    constexpr size_t pelvis = 1;
+    constexpr float max_distance = 64.0f;
+    return body_bones[pelvis].origin().distance(m_vecOrigin) < max_distance;
 }

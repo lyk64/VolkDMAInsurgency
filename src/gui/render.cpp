@@ -1,27 +1,37 @@
 #include "app/session.hh"
+#include "draw.hh"
 #include <imgui.h>
 #include "VolkDMAOverlay/menu.hh"
 #include "VolkDMAOverlay/overlay.hh"
 
 namespace {
-    void render_players(const Session& session) {
+    void render_players(const Snapshot& snapshot) {
         constexpr float meters_per_unit = 0.0254f;
 
-        const auto players = session.players.load();
-        if (!players || !players->local) {
+        if (!snapshot.local_player) {
             ImGui::TextUnformatted("Not in a game.");
             return;
         }
 
-        const C_INSPlayer& local = *players->local;
+        const C_INSPlayer& local = *snapshot.local_player;
         ImGui::Text("Health: %d", local.m_iHealth);
         ImGui::Text("Team: %d", local.m_iTeamNum);
         ImGui::Text("Position: %.1f, %.1f, %.1f", local.m_vecOrigin.x, local.m_vecOrigin.y, local.m_vecOrigin.z);
 
         ImGui::SeparatorText("Players");
-        for (const C_INSPlayer& player : players->others) {
+        for (const C_INSPlayer& player : snapshot.players) {
             const char* side = player.m_iTeamNum == local.m_iTeamNum ? "Friendly" : "Enemy";
             ImGui::Text("%s, %d health, %.0f m", side, player.m_iHealth, player.m_vecOrigin.distance(local.m_vecOrigin) * meters_per_unit);
+        }
+    }
+
+    void draw_players(const Snapshot& snapshot) {
+        if (!snapshot.local_player) return;
+
+        ImDrawList* draw_list = ImGui::GetForegroundDrawList();
+        for (const C_INSPlayer& player : snapshot.players) {
+            const bool friendly = player.m_iTeamNum == snapshot.local_player->m_iTeamNum;
+            draw::player_box(draw_list, snapshot.view_matrix, player, friendly ? IM_COL32(0, 255, 0, 255) : IM_COL32(255, 0, 0, 255));
         }
     }
 }
@@ -35,13 +45,17 @@ int render(const char* app_name) {
 
     while (auto frame = overlay.next_frame()) {
         const auto session = current_session.load();
+        const auto snapshot = session ? session->snapshot.load() : nullptr;
 
         if (auto window = menu.begin()) {
-            if (session)
-                render_players(*session);
+            if (snapshot)
+                render_players(*snapshot);
             else
                 ImGui::TextUnformatted("Waiting for Insurgency...");
         }
+
+        if (snapshot)
+            draw_players(*snapshot);
     }
 
     return 0;

@@ -12,8 +12,10 @@
 #include "VolkDMA/process.hh"
 #include "VolkMath/math.hh"
 #include "sdk/insplayer.hh"
+#include "sdk/viewsetup.hh"
 
 struct Snapshot {
+    CViewSetup view;
     volk::math::Mat4x4f view_matrix;
     std::optional<C_INSPlayer> local_player;
     std::vector<C_INSPlayer> players;

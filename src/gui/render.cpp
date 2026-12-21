@@ -34,6 +34,7 @@ namespace {
             const ImU32 color = friendly ? IM_COL32(0, 255, 0, 255) : IM_COL32(255, 0, 0, 255);
             draw::player_box(draw_list, snapshot.view_matrix, player, color);
             draw::player_skeleton(draw_list, snapshot.view_matrix, player, color);
+            draw::player_fov_arrow(draw_list, snapshot.view, snapshot.view_matrix, player, color);
         }
     }
 }

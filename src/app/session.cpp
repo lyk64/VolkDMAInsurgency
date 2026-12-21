@@ -111,6 +111,7 @@ volk::dma::ValueTask<Snapshot> Session::read_snapshot() const {
     }
 
     const bool drawing_hud = current_view.m_flAspectRatio <= 0.0f;
-    result.view_matrix = (drawing_hud ? view : current_view).world_to_screen_matrix();
+    result.view = drawing_hud ? view : current_view;
+    result.view_matrix = result.view.world_to_screen_matrix();
     co_return result;
 }

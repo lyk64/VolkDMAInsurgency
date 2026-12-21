@@ -32,7 +32,10 @@ namespace {
         for (const C_INSPlayer& player : snapshot.players) {
             const bool friendly = player.m_iTeamNum == snapshot.local_player->m_iTeamNum;
             const ImU32 color = friendly ? IM_COL32(0, 255, 0, 255) : IM_COL32(255, 0, 0, 255);
-            draw::player_box(draw_list, snapshot.view_matrix, player, color);
+            if (const auto bounds = draw::player_bounds(snapshot.view_matrix, player)) {
+                draw::player_box(draw_list, *bounds, color);
+                draw::player_health_bar(draw_list, *bounds, player);
+            }
             draw::player_skeleton(draw_list, snapshot.view_matrix, player, color);
             draw::player_fov_arrow(draw_list, snapshot.view, snapshot.view_matrix, player, color);
         }

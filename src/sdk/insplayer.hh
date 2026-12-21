@@ -23,6 +23,7 @@ struct C_INSPlayer {
     bool m_bDormant{};
     int32_t m_iTeamNum{};
     int32_t m_iHealth{};
+    int32_t m_iMaxHealth{};
     Vector m_vecViewOffset;
     Vector m_vecOrigin;
     LifeState m_lifeState{};

@@ -48,6 +48,10 @@ namespace Offsets {
         inline constexpr uint32_t m_BoneAccessor = 0xA54;
     }
 
+    namespace C_INSPlayer {
+        inline constexpr uint32_t m_iMaxHealth = 0x29AC;
+    }
+
     namespace CBoneAccessor {
         inline constexpr uint32_t m_pBones = 0x4;
     }

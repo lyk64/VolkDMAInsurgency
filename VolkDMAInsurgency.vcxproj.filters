@@ -7,6 +7,12 @@
     <Filter Include="src\gui">
       <UniqueIdentifier>{a93d57ad-2154-4c14-a242-ed37c6446f78}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\core">
+      <UniqueIdentifier>{50e00e17-469c-4d6a-8c51-983385330f7b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sdk">
+      <UniqueIdentifier>{786f61d0-cb5a-4d21-b437-b3c0f4387a6c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\gui\render.cpp">
@@ -15,5 +21,16 @@
     <ClCompile Include="src\main.cpp">
       <Filter>src</Filter>
     </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\core\offsets.hh">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sdk\clientstate.hh">
+      <Filter>src\sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sdk\entitylist.hh">
+      <Filter>src\sdk</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

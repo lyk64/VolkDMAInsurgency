@@ -33,6 +33,7 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <Import Project="$(VolkLogDir)VolkLog.props" />
+  <Import Project="external\VolkMath\VolkMath.props" />
   <Import Project="external\VolkDMAOverlay\VolkDMAOverlay.props" />
   <Import Project="external\VolkDMA\VolkDMA.props" />
   <ItemDefinitionGroup>
@@ -46,6 +47,11 @@
   <ItemGroup>
     <ClCompile Include="src\gui\render.cpp" />
     <ClCompile Include="src\main.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\core\offsets.hh" />
+    <ClInclude Include="src\sdk\clientstate.hh" />
+    <ClInclude Include="src\sdk\entitylist.hh" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

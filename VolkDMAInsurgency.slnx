@@ -8,6 +8,9 @@
   <Folder Name="/VolkLog/">
     <File Path="external/VolkLog/VolkLog.props" />
   </Folder>
+  <Folder Name="/VolkMath/">
+    <File Path="external/VolkMath/VolkMath.props" />
+  </Folder>
   <Project Path="VolkDMAInsurgency.vcxproj" Id="99e5f47d-ff7a-465f-9f38-e0a48fbb928f" />
   <Project Path="external/VolkDMA/VolkDMA.vcxproj" Id="51264128-c3ad-45f6-9b26-c6096d1fc6a4" />
   <Project Path="external/VolkDMAOverlay/VolkDMAOverlay.vcxproj" Id="a050a907-4a25-477f-989d-3c50ddf3fafc" />

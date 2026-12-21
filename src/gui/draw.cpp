@@ -1,9 +1,12 @@
 #include "draw.hh"
 
 #include <algorithm>
+#include <array>
 #include <limits>
+#include <utility>
 
 #include "VolkDMAOverlay/screen.hh"
+#include "sdk/bones.hh"
 #include "sdk/insplayer.hh"
 
 namespace {
@@ -50,4 +53,38 @@ void draw::player_box(ImDrawList* draw_list, const volk::math::Mat4x4f& view_mat
         if (!bounds.add_box(view_matrix, player.m_vecOrigin + mins, player.m_vecOrigin + maxs)) return;
     }
     bounds.draw(draw_list, color);
+}
+
+void draw::player_skeleton(ImDrawList* draw_list, const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player, ImU32 color) {
+    static constexpr auto bone_connections = std::to_array<std::pair<Bones, Bones>>({
+        { Bones::Pelvis, Bones::Spine },
+        { Bones::Spine, Bones::Spine1 },
+        { Bones::Spine1, Bones::Spine2 },
+        { Bones::Spine2, Bones::Spine3 },
+        { Bones::Spine3, Bones::Neck },
+        { Bones::Neck, Bones::Head },
+        { Bones::Neck, Bones::L_Clavicle },
+        { Bones::L_Clavicle, Bones::L_UpperArm },
+        { Bones::L_UpperArm, Bones::L_Forearm },
+        { Bones::L_Forearm, Bones::L_Hand },
+        { Bones::Neck, Bones::R_Clavicle },
+        { Bones::R_Clavicle, Bones::R_UpperArm },
+        { Bones::R_UpperArm, Bones::R_Forearm },
+        { Bones::R_Forearm, Bones::R_Hand },
+        { Bones::Spine, Bones::L_Thigh },
+        { Bones::L_Thigh, Bones::L_Calf },
+        { Bones::L_Calf, Bones::L_Foot },
+        { Bones::Spine, Bones::R_Thigh },
+        { Bones::R_Thigh, Bones::R_Calf },
+        { Bones::R_Calf, Bones::R_Foot },
+    });
+
+    if (!player.has_current_bones()) return;
+
+    const auto screen = volk::overlay::screen_size();
+    for (const auto& [from, to] : bone_connections) {
+        const auto start = volk::math::projection::world_to_screen(view_matrix, player.bone_position(from), screen);
+        const auto end = volk::math::projection::world_to_screen(view_matrix, player.bone_position(to), screen);
+        if (start && end) draw_list->AddLine({ start->x, start->y }, { end->x, end->y }, color);
+    }
 }

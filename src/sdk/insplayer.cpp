@@ -17,7 +17,6 @@ void C_INSPlayer::gather_bones(volk::dma::Gather& g) {
 }
 
 bool C_INSPlayer::has_current_bones() const noexcept {
-    constexpr size_t pelvis = 1;
     constexpr float max_distance = 64.0f;
-    return body_bones[pelvis].origin().distance(m_vecOrigin) < max_distance;
+    return bone_position(Bones::Pelvis).distance(m_vecOrigin) < max_distance;
 }

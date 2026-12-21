@@ -57,6 +57,7 @@
     <ClInclude Include="src\core\math_aliases.hh" />
     <ClInclude Include="src\core\offsets.hh" />
     <ClInclude Include="src\gui\draw.hh" />
+    <ClInclude Include="src\sdk\bones.hh" />
     <ClInclude Include="src\sdk\clientstate.hh" />
     <ClInclude Include="src\sdk\entitylist.hh" />
     <ClInclude Include="src\sdk\insplayer.hh" />

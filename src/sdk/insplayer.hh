@@ -2,8 +2,10 @@
 
 #include <array>
 #include <cstdint>
+#include <utility>
 
 #include "VolkDMA/coroutine.hh"
+#include "bones.hh"
 #include "core/math_aliases.hh"
 #include "matrix3x4.hh"
 
@@ -25,11 +27,12 @@ struct C_INSPlayer {
     Vector m_vecOrigin;
     LifeState m_lifeState{};
     uint32_t m_pBones{};
-    std::array<matrix3x4_t, 22> body_bones;
+    std::array<matrix3x4_t, body_bone_count> body_bones;
 
     void gather(volk::dma::Gather& g);
     void gather_bones(volk::dma::Gather& g);
 
     [[nodiscard]] bool is_alive() const noexcept { return m_lifeState == LifeState::Alive && m_iHealth > 0; }
     [[nodiscard]] bool has_current_bones() const noexcept;
+    [[nodiscard]] Vector bone_position(Bones bone) const noexcept { return body_bones[std::to_underlying(bone)].origin(); }
 };

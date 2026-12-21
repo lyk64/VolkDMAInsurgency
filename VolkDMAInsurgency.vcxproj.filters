@@ -50,6 +50,9 @@
     <ClInclude Include="src\gui\draw.hh">
       <Filter>src\gui</Filter>
     </ClInclude>
+    <ClInclude Include="src\sdk\bones.hh">
+      <Filter>src\sdk</Filter>
+    </ClInclude>
     <ClInclude Include="src\sdk\clientstate.hh">
       <Filter>src\sdk</Filter>
     </ClInclude>

@@ -31,7 +31,9 @@ namespace {
         ImDrawList* draw_list = ImGui::GetForegroundDrawList();
         for (const C_INSPlayer& player : snapshot.players) {
             const bool friendly = player.m_iTeamNum == snapshot.local_player->m_iTeamNum;
-            draw::player_box(draw_list, snapshot.view_matrix, player, friendly ? IM_COL32(0, 255, 0, 255) : IM_COL32(255, 0, 0, 255));
+            const ImU32 color = friendly ? IM_COL32(0, 255, 0, 255) : IM_COL32(255, 0, 0, 255);
+            draw::player_box(draw_list, snapshot.view_matrix, player, color);
+            draw::player_skeleton(draw_list, snapshot.view_matrix, player, color);
         }
     }
 }

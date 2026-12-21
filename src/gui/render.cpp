@@ -1,37 +1,31 @@
-#include "core/offsets.hh"
-#include "sdk/clientstate.hh"
-#include "sdk/entitylist.hh"
-#include <cstdint>
+#include "app/session.hh"
 #include <imgui.h>
-#include "VolkDMA/process.hh"
 #include "VolkDMAOverlay/menu.hh"
 #include "VolkDMAOverlay/overlay.hh"
-#include "VolkMath/math.hh"
 
 namespace {
-    void render_local_player(const volk::dma::Process& insurgency, uint64_t client, uint64_t engine) {
-        const auto client_state = insurgency.read<uint32_t>(engine + Offsets::Engine::ClientState);
-        if (!client_state || insurgency.read<SignonState>(client_state + Offsets::CClientState::m_nSignonState) != SignonState::Full) {
+    void render_players(const Session& session) {
+        constexpr float meters_per_unit = 0.0254f;
+
+        if (!session.local_player) {
             ImGui::TextUnformatted("Not in a game.");
             return;
         }
 
-        const int32_t index = insurgency.read<int32_t>(client_state + Offsets::CClientState::m_nPlayerSlot) + 1;
-        const uint64_t entity_array = client + Offsets::Client::s_EntityList + Offsets::CBaseEntityList::m_EntPtrArray;
-        const uint32_t player = insurgency.read<CEntInfo>(entity_array + index * sizeof(CEntInfo)).m_pEntity;
-        if (!player) {
-            ImGui::TextUnformatted("No local player.");
-            return;
-        }
+        const C_INSPlayer& local = *session.local_player;
+        ImGui::Text("Health: %d", local.m_iHealth);
+        ImGui::Text("Team: %d", local.m_iTeamNum);
+        ImGui::Text("Position: %.1f, %.1f, %.1f", local.m_vecOrigin.x, local.m_vecOrigin.y, local.m_vecOrigin.z);
 
-        const auto position = insurgency.read<volk::math::Vec3f>(player + Offsets::C_BaseEntity::m_vecOrigin);
-        ImGui::Text("Health: %d", insurgency.read<int32_t>(player + Offsets::C_BaseEntity::m_iHealth));
-        ImGui::Text("Team: %d", insurgency.read<int32_t>(player + Offsets::C_BaseEntity::m_iTeamNum));
-        ImGui::Text("Position: %.1f, %.1f, %.1f", position.x, position.y, position.z);
+        ImGui::SeparatorText("Players");
+        for (const C_INSPlayer& player : session.players) {
+            const char* side = player.m_iTeamNum == local.m_iTeamNum ? "Friendly" : "Enemy";
+            ImGui::Text("%s, %d health, %.0f m", side, player.m_iHealth, player.m_vecOrigin.distance(local.m_vecOrigin) * meters_per_unit);
+        }
     }
 }
 
-int render(const char* app_name, const volk::dma::Process& insurgency, uint64_t client, uint64_t engine) {
+int render(const char* app_name, Session& session) {
     volk::overlay::Overlay overlay;
     if (!overlay.init(app_name))
         return 1;
@@ -39,8 +33,10 @@ int render(const char* app_name, const volk::dma::Process& insurgency, uint64_t 
     volk::overlay::Menu menu{ app_name };
 
     while (auto frame = overlay.next_frame()) {
+        session.update();
+
         if (auto window = menu.begin())
-            render_local_player(insurgency, client, engine);
+            render_players(session);
     }
 
     return 0;

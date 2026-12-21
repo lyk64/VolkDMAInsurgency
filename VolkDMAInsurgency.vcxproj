@@ -45,13 +45,18 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\app\session.cpp" />
     <ClCompile Include="src\gui\render.cpp" />
     <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\sdk\insplayer.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\app\session.hh" />
+    <ClInclude Include="src\core\math_aliases.hh" />
     <ClInclude Include="src\core\offsets.hh" />
     <ClInclude Include="src\sdk\clientstate.hh" />
     <ClInclude Include="src\sdk\entitylist.hh" />
+    <ClInclude Include="src\sdk\insplayer.hh" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

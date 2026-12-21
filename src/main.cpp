@@ -1,12 +1,13 @@
 #define WIN32_LEAN_AND_MEAN
 #include "VolkDMA/device.hh"
 #include "VolkDMA/process.hh"
+#include "app/session.hh"
 #include <cstdint>
 #include <format>
 #include <windows.h>
 #include <VolkLog/log.hh>
 
-int render(const char* app_name, const volk::dma::Process& insurgency, uint64_t client, uint64_t engine);
+int render(const char* app_name, Session& session);
 
 static constexpr volk::log::Logger logger{ "insurgency.main" };
 
@@ -42,5 +43,6 @@ int main() {
 
     logger.info("client.dll is at {:#x}, engine.dll at {:#x}.", client, engine);
 
-    return render(app_name, *insurgency, client, engine);
+    Session session(*insurgency, client, engine);
+    return render(app_name, session);
 }

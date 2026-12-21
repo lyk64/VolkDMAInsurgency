@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <format>
 #include <limits>
 #include <utility>
 
@@ -60,6 +61,13 @@ void draw::player_health_bar(ImDrawList* draw_list, const ScreenBounds& bounds, 
     const float right = bounds.top_left.x - gap;
     const float fraction = static_cast<float>(player.m_iHealth) / static_cast<float>(player.m_iMaxHealth);
     volk::overlay::draw::fill_bar(draw_list, { right - width, bounds.top_left.y }, { right, bounds.bottom_right.y }, fraction, IM_COL32(0, 255, 0, 255), IM_COL32(40, 40, 40, 200));
+}
+
+void draw::player_distance(ImDrawList* draw_list, const ScreenBounds& bounds, float meters, ImU32 color) {
+    constexpr float gap = 4.0f;
+
+    const float center_x = (bounds.top_left.x + bounds.bottom_right.x) * 0.5f;
+    volk::overlay::draw::label(draw_list, { center_x, bounds.top_left.y - gap }, std::format("{:.0f}m", meters), color);
 }
 
 void draw::player_skeleton(ImDrawList* draw_list, const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player, ImU32 color) {

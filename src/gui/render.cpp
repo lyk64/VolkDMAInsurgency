@@ -5,9 +5,12 @@
 #include "VolkDMAOverlay/overlay.hh"
 
 namespace {
-    void render_players(const Snapshot& snapshot) {
+    float distance_in_meters(const C_INSPlayer& from, const C_INSPlayer& to) {
         constexpr float meters_per_unit = 0.0254f;
+        return from.m_vecOrigin.distance(to.m_vecOrigin) * meters_per_unit;
+    }
 
+    void render_players(const Snapshot& snapshot) {
         if (!snapshot.local_player) {
             ImGui::TextUnformatted("Not in a game.");
             return;
@@ -21,20 +24,22 @@ namespace {
         ImGui::SeparatorText("Players");
         for (const C_INSPlayer& player : snapshot.players) {
             const char* side = player.m_iTeamNum == local.m_iTeamNum ? "Friendly" : "Enemy";
-            ImGui::Text("%s, %d health, %.0f m", side, player.m_iHealth, player.m_vecOrigin.distance(local.m_vecOrigin) * meters_per_unit);
+            ImGui::Text("%s, %d health, %.0f m", side, player.m_iHealth, distance_in_meters(local, player));
         }
     }
 
     void draw_players(const Snapshot& snapshot) {
         if (!snapshot.local_player) return;
 
+        const C_INSPlayer& local = *snapshot.local_player;
         ImDrawList* draw_list = ImGui::GetForegroundDrawList();
         for (const C_INSPlayer& player : snapshot.players) {
-            const bool friendly = player.m_iTeamNum == snapshot.local_player->m_iTeamNum;
+            const bool friendly = player.m_iTeamNum == local.m_iTeamNum;
             const ImU32 color = friendly ? IM_COL32(0, 255, 0, 255) : IM_COL32(255, 0, 0, 255);
             if (const auto bounds = draw::player_bounds(snapshot.view_matrix, player)) {
                 draw::player_box(draw_list, *bounds, color);
                 draw::player_health_bar(draw_list, *bounds, player);
+                draw::player_distance(draw_list, *bounds, distance_in_meters(local, player), color);
             }
             draw::player_skeleton(draw_list, snapshot.view_matrix, player, color);
             draw::player_fov_arrow(draw_list, snapshot.view, snapshot.view_matrix, player, color);

@@ -4,8 +4,14 @@
     <Filter Include="src">
       <UniqueIdentifier>{3962e219-c812-4387-80a8-b215710be3fc}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui">
+      <UniqueIdentifier>{a93d57ad-2154-4c14-a242-ed37c6446f78}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\gui\render.cpp">
+      <Filter>src\gui</Filter>
+    </ClCompile>
     <ClCompile Include="src\main.cpp">
       <Filter>src</Filter>
     </ClCompile>

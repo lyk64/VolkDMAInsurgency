@@ -6,6 +6,7 @@
 #include <limits>
 #include <utility>
 
+#include "VolkDMAOverlay/draw.hh"
 #include "VolkDMAOverlay/screen.hh"
 #include "sdk/bones.hh"
 #include "sdk/insplayer.hh"
@@ -92,11 +93,6 @@ void draw::player_skeleton(ImDrawList* draw_list, const volk::math::Mat4x4f& vie
 }
 
 void draw::player_fov_arrow(ImDrawList* draw_list, const CViewSetup& view, const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player, ImU32 color) {
-    constexpr float radius = 100.0f;
-    constexpr float size = 10.0f;
-    constexpr float back_offset = 0.55f;
-    constexpr float half_width = 0.75f;
-
     const auto screen = volk::overlay::screen_size();
     for (const Vector& point : { player.m_vecOrigin, player.m_vecOrigin + player.m_vecViewOffset }) {
         const auto on_screen = volk::math::projection::world_to_screen(view_matrix, point, screen);
@@ -105,13 +101,5 @@ void draw::player_fov_arrow(ImDrawList* draw_list, const CViewSetup& view, const
 
     const Vector offset = player.m_vecOrigin - view.origin;
     const float bearing = volk::math::angle::deg_to_rad(view.angles.y) - std::atan2(offset.y, offset.x);
-    const Vector2D direction{ std::sin(bearing), -std::cos(bearing) };
-    const Vector2D side{ -direction.y, direction.x };
-    const Vector2D base = Vector2D{ volk::overlay::screen_center() } + direction * radius;
-    const Vector2D tip = base + direction * size;
-    const Vector2D back = base - direction * (size * back_offset);
-    const Vector2D left = back + side * (size * half_width);
-    const Vector2D right = back - side * (size * half_width);
-
-    draw_list->AddTriangleFilled({ tip.x, tip.y }, { left.x, left.y }, { right.x, right.y }, color);
+    volk::overlay::draw::direction_arrow(draw_list, volk::overlay::screen_center(), bearing, {}, color);
 }

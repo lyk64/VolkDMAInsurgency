@@ -1,7 +1,10 @@
 #define WIN32_LEAN_AND_MEAN
 #include "VolkDMA/device.hh"
 #include "VolkDMA/process.hh"
+#include "VolkDMAOverlay/menu.hh"
+#include "VolkDMAOverlay/overlay.hh"
 #include <format>
+#include <imgui.h>
 #include <windows.h>
 #include <VolkLog/log.hh>
 
@@ -33,6 +36,17 @@ int main() {
     }
 
     logger.info("client.dll is at {:#x}, engine.dll at {:#x}.", insurgency->get_base_address("client.dll"), insurgency->get_base_address("engine.dll"));
+
+    volk::overlay::Overlay overlay;
+    if (!overlay.init(app_name))
+        return 1;
+
+    volk::overlay::Menu menu{ app_name };
+
+    while (auto frame = overlay.next_frame()) {
+        if (auto window = menu.begin())
+            ImGui::TextUnformatted("Attached to insurgency.exe.");
+    }
 
     return 0;
 }

@@ -33,6 +33,7 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <Import Project="$(VolkLogDir)VolkLog.props" />
+  <Import Project="external\VolkDMAOverlay\VolkDMAOverlay.props" />
   <Import Project="external\VolkDMA\VolkDMA.props" />
   <ItemDefinitionGroup>
     <Link>

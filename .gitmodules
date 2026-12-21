@@ -7,3 +7,6 @@
 [submodule "external/VolkDMA"]
 	path = external/VolkDMA
 	url = https://github.com/lyk64/VolkDMA
+[submodule "external/VolkDMAOverlay"]
+	path = external/VolkDMAOverlay
+	url = https://github.com/lyk64/VolkDMAOverlay

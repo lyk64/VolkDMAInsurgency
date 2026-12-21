@@ -1,15 +1,20 @@
 #define WIN32_LEAN_AND_MEAN
 #include "VolkDMA/device.hh"
-#include "VolkDMA/process.hh"
+#include "VolkDMA/session.hh"
 #include "app/session.hh"
-#include <cstdint>
 #include <format>
+#include <stop_token>
+#include <thread>
 #include <windows.h>
 #include <VolkLog/log.hh>
 
-int render(const char* app_name, Session& session);
+int render(const char* app_name);
 
 static constexpr volk::log::Logger logger{ "insurgency.main" };
+
+static void track_game(std::stop_token st, const volk::dma::Device& device) {
+    volk::dma::run_sessions(st, device, "insurgency.exe", run_session, { .required_module = "client.dll" });
+}
 
 int main() {
     constexpr const char* app_name = "VolkDMAInsurgency";
@@ -30,19 +35,9 @@ int main() {
         return 1;
     }
 
-    const auto insurgency = volk::dma::Process::attach(*device, "insurgency.exe");
-    if (!insurgency) {
-        logger.error("Could not attach to insurgency.exe ({}).", volk::dma::to_string(insurgency.error()));
-        return 1;
-    }
+    std::jthread data_thread([&](std::stop_token st) {
+        volk::log::make_logged_callable("insurgency.data", track_game)(st, *device);
+    });
 
-    const uint64_t client = insurgency->get_base_address("client.dll");
-    const uint64_t engine = insurgency->get_base_address("engine.dll");
-    if (!client || !engine)
-        return 1;
-
-    logger.info("client.dll is at {:#x}, engine.dll at {:#x}.", client, engine);
-
-    Session session(*insurgency, client, engine);
-    return render(app_name, session);
+    return render(app_name);
 }

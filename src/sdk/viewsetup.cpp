@@ -23,15 +23,9 @@ volk::math::Mat4x4f CViewSetup::world_to_screen_matrix() const noexcept {
     const float sr = std::sin(deg_to_rad(angles.z));
     const float cr = std::cos(deg_to_rad(angles.z));
 
-    const float scale = 1.0f / std::tan(deg_to_rad(fov * 0.5f));
     const Vector forward{ cp * cy, cp * sy, -sp };
-    const Vector right = Vector{ cr * sy - sr * sp * cy, -sr * sp * sy - cr * cy, -sr * cp } * scale;
-    const Vector up = Vector{ cr * sp * cy + sr * sy, cr * sp * sy - sr * cy, cr * cp } * (scale * m_flAspectRatio);
+    const Vector right{ cr * sy - sr * sp * cy, -sr * sp * sy - cr * cy, -sr * cp };
+    const Vector up{ cr * sp * cy + sr * sy, cr * sp * sy - sr * cy, cr * cp };
 
-    return {
-        { right.x, up.x, 0.0f, forward.x },
-        { right.y, up.y, 0.0f, forward.y },
-        { right.z, up.z, 0.0f, forward.z },
-        { -right.dot(origin), -up.dot(origin), 0.0f, -forward.dot(origin) },
-    };
+    return volk::math::projection::view_projection(origin, forward, right, up, fov, m_flAspectRatio);
 }

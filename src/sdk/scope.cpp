@@ -105,8 +105,8 @@ namespace {
 
         const Vector origin = to_main_fov(view, scope.origin_bone.origin() - view.origin);
         const Vector direction = to_main_fov(view, scope.align_bone.origin() - view.origin) - origin;
-        const Vector bone_up = scope.origin_bone.axis(1);
-        const Vector bone_right = scope.origin_bone.axis(2);
+        const Vector bone_up = scope.origin_bone.y_axis();
+        const Vector bone_right = scope.origin_bone.z_axis();
         return {
             .fov = scope.fov,
             .origin = view.origin + origin,
@@ -121,9 +121,9 @@ namespace {
 
     [[nodiscard]] LensPlane lens_plane(const Scope& scope, const CViewSetup& view) noexcept {
         const ScopeLens& lens = scope.lens;
-        const Vector forward = scope.origin_bone.axis(0);
-        const Vector up = scope.origin_bone.axis(1);
-        const Vector right = scope.origin_bone.axis(2);
+        const Vector forward = scope.origin_bone.x_axis();
+        const Vector up = scope.origin_bone.y_axis();
+        const Vector right = scope.origin_bone.z_axis();
         return {
             .center = to_main_fov(view, scope.origin_bone.origin() - view.origin + forward * lens.center.x + up * lens.center.y + right * lens.center.z),
             .half_right = to_main_fov(view, right * lens.half_width),

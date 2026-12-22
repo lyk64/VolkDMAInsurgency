@@ -7,7 +7,6 @@
 #include "VolkDMA/coroutine.hh"
 #include "bones.hh"
 #include "core/math_aliases.hh"
-#include "matrix3x4.hh"
 
 enum class LifeState : uint8_t {
     Alive = 0,

@@ -74,9 +74,6 @@
     <ClInclude Include="src\sdk\scope.hh">
       <Filter>src\sdk</Filter>
     </ClInclude>
-    <ClInclude Include="src\sdk\matrix3x4.hh">
-      <Filter>src\sdk</Filter>
-    </ClInclude>
     <ClInclude Include="src\sdk\viewsetup.hh">
       <Filter>src\sdk</Filter>
     </ClInclude>

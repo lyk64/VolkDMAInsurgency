@@ -7,7 +7,6 @@
 #include "VolkDMA/coroutine.hh"
 #include "VolkMath/math.hh"
 #include "core/math_aliases.hh"
-#include "matrix3x4.hh"
 #include "viewsetup.hh"
 
 struct ScopeLens {

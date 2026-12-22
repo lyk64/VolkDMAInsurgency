@@ -65,7 +65,6 @@
     <ClInclude Include="src\sdk\insplayer.hh" />
     <ClInclude Include="src\sdk\model.hh" />
     <ClInclude Include="src\sdk\scope.hh" />
-    <ClInclude Include="src\sdk\matrix3x4.hh" />
     <ClInclude Include="src\sdk\viewsetup.hh" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -14,20 +14,20 @@ namespace {
     constexpr int32_t optic_slot = 0;
 
     constexpr auto lenses = std::to_array<std::pair<std::string_view, ScopeLens>>({
-        { "a_optic_aimp2x", { 5, 7, { -6.2565f, 0.0022f, -0.0017f }, 0.3404f, 0.3352f } },
-        { "a_optic_aimp2x_l", { 5, 7, { -7.8207f, 0.0028f, -0.0021f }, 0.4255f, 0.4191f } },
-        { "a_optic_aimp2x_m", { 5, 7, { -5.3181f, 0.0019f, -0.0014f }, 0.2894f, 0.2850f } },
-        { "a_optic_elcan", { 2, 7, { -3.7979f, -0.0049f, 0.0f }, 0.6062f, 0.5970f } },
-        { "a_optic_elcan_l", { 2, 7, { -4.5575f, -0.0058f, 0.0f }, 0.7275f, 0.7163f } },
-        { "a_optic_elcan_m", { 2, 7, { -3.2282f, -0.0041f, 0.0f }, 0.5153f, 0.5074f } },
-        { "a_optic_m40", { 3, 2, { -10.4462f, 0.0032f, 0.0101f }, 0.8950f, 0.8950f } },
-        { "a_optic_m40_l", { 5, 4, { -11.0130f, -0.0824f, 0.0110f }, 0.8845f, 0.8845f } },
-        { "a_optic_mosin", { 5, 6, { -7.5080f, 0.0012f, -0.0241f }, 0.6633f, 0.6633f } },
-        { "a_optic_mosin_l", { 5, 6, { -7.1866f, 0.0012f, -0.0240f }, 0.6762f, 0.6762f } },
-        { "a_optic_mosin_m", { 5, 6, { -7.5080f, 0.0012f, -0.0216f }, 0.6633f, 0.6633f } },
-        { "a_optic_po4x24", { 5, 6, { -5.3304f, -0.0098f, 0.0030f }, 0.4244f, 0.4179f } },
-        { "a_optic_po4x24_l", { 5, 6, { -6.3965f, -0.0118f, 0.0036f }, 0.5093f, 0.5015f } },
-        { "a_optic_po4x24_m", { 5, 6, { -4.5309f, -0.0083f, 0.0025f }, 0.3607f, 0.3552f } },
+        { "a_optic_aimp2x", { 5, 7, 3, { 0.0f, 0.0f, 0.0f }, 0.3404f, 0.3352f } },
+        { "a_optic_aimp2x_l", { 5, 7, 3, { 0.0f, 0.0f, 0.0f }, 0.4255f, 0.4191f } },
+        { "a_optic_aimp2x_m", { 5, 7, 3, { 0.0f, 0.0f, 0.0f }, 0.2894f, 0.2850f } },
+        { "a_optic_elcan", { 2, 7, 5, { 0.0f, 0.0f, 0.0f }, 0.6062f, 0.5970f } },
+        { "a_optic_elcan_l", { 2, 7, 5, { 0.0f, 0.0f, 0.0f }, 0.7275f, 0.7163f } },
+        { "a_optic_elcan_m", { 2, 7, 5, { 0.0f, 0.0f, 0.0f }, 0.5153f, 0.5074f } },
+        { "a_optic_m40", { 3, 2, 5, { 0.0f, 0.0f, 0.0f }, 0.8950f, 0.8950f } },
+        { "a_optic_m40_l", { 5, 4, 3, { 0.1929f, -0.0862f, 0.0100f }, 0.8845f, 0.8845f } },
+        { "a_optic_mosin", { 5, 6, 2, { 0.0f, 0.5064f, 0.0f }, 0.6633f, 0.6633f } },
+        { "a_optic_mosin_l", { 5, 6, 2, { 0.0f, 0.5162f, 0.0f }, 0.6762f, 0.6762f } },
+        { "a_optic_mosin_m", { 5, 6, 2, { 0.0f, 0.5064f, 0.0f }, 0.6633f, 0.6633f } },
+        { "a_optic_po4x24", { 5, 6, 2, { 0.0f, 0.0f, 0.0f }, 0.4244f, 0.4179f } },
+        { "a_optic_po4x24_l", { 5, 6, 2, { 0.0f, 0.0f, 0.0f }, 0.5093f, 0.5015f } },
+        { "a_optic_po4x24_m", { 5, 6, 2, { 0.0f, 0.0f, 0.0f }, 0.3607f, 0.3552f } },
     });
 
     struct AttachmentNode {
@@ -121,11 +121,10 @@ namespace {
 
     [[nodiscard]] LensPlane lens_plane(const Scope& scope, const CViewSetup& view) noexcept {
         const ScopeLens& lens = scope.lens;
-        const Vector forward = scope.origin_bone.x_axis();
         const Vector up = scope.origin_bone.y_axis();
         const Vector right = scope.origin_bone.z_axis();
         return {
-            .center = to_main_fov(view, scope.origin_bone.origin() - view.origin + forward * lens.center.x + up * lens.center.y + right * lens.center.z),
+            .center = to_main_fov(view, scope.glass_bone.transform_point(lens.center) - view.origin),
             .half_right = to_main_fov(view, right * lens.half_width),
             .half_up = to_main_fov(view, up * lens.half_height),
         };
@@ -180,6 +179,7 @@ void Scope::gather_bones(volk::dma::Gather& g) {
     g.read(address + Offsets::C_BaseAnimating::m_iMostRecentModelBoneCounter, &m_iMostRecentModelBoneCounter);
     g.read(m_pBones + lens.origin_index * sizeof(matrix3x4_t), &origin_bone);
     g.read(m_pBones + lens.align_index * sizeof(matrix3x4_t), &align_bone);
+    g.read(m_pBones + lens.glass_index * sizeof(matrix3x4_t), &glass_bone);
 }
 
 ScopeView Scope::view_from(const CViewSetup& view) const noexcept {

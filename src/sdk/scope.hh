@@ -12,6 +12,7 @@
 struct ScopeLens {
     uint8_t origin_index{};
     uint8_t align_index{};
+    uint8_t glass_index{};
     Vector center;
     float half_width{};
     float half_height{};
@@ -31,6 +32,7 @@ struct Scope {
     uint32_t m_iMostRecentModelBoneCounter{};
     matrix3x4_t origin_bone;
     matrix3x4_t align_bone;
+    matrix3x4_t glass_bone;
 
     void gather_bones(volk::dma::Gather& g);
 

@@ -6,7 +6,7 @@
 
 #include "VolkDMA/coroutine.hh"
 #include "VolkMath/math.hh"
-#include "core/mouse.hh"
+#include "VolkHIDComms/hidcomms.hh"
 #include "sdk/convar.hh"
 #include "sdk/insplayer.hh"
 #include "sdk/scope.hh"
@@ -19,7 +19,7 @@ public:
     explicit Recoil(uint64_t client);
 
     void gather(volk::dma::Gather& g, uint64_t player);
-    void update(const C_INSPlayer& player, const CViewSetup& view, const std::optional<Scope>& scope, Mouse& mouse);
+    void update(const C_INSPlayer& player, const CViewSetup& view, const std::optional<Scope>& scope, volk::hid::Mouse& mouse);
 
 private:
     [[nodiscard]] float degrees_per_count(const C_INSPlayer& player, const CViewSetup& view, const std::optional<Scope>& scope) const;

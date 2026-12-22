@@ -1,6 +1,6 @@
 #include "app/recoil.hh"
 #include "app/session.hh"
-#include "core/mouse.hh"
+#include "VolkHIDComms/hidcomms.hh"
 #include "draw.hh"
 #include <algorithm>
 #include <optional>
@@ -22,7 +22,7 @@ namespace {
         if (ImGui::RadioButton("3D box", style == BoxStyle::Box3D)) style = BoxStyle::Box3D;
     }
 
-    void render_mouse(Mouse& mouse) {
+    void render_mouse(volk::hid::Mouse& mouse) {
         if (mouse.is_connecting()) {
             ImGui::TextUnformatted("Mouse: connecting...");
         }
@@ -127,7 +127,7 @@ namespace {
     }
 }
 
-int render(const char* app_name, Mouse& mouse) {
+int render(const char* app_name, volk::hid::Mouse& mouse) {
     volk::overlay::Overlay overlay;
     if (!overlay.init(app_name))
         return 1;

@@ -2,18 +2,18 @@
 #include "VolkDMA/device.hh"
 #include "VolkDMA/session.hh"
 #include "app/session.hh"
-#include "core/mouse.hh"
+#include "VolkHIDComms/hidcomms.hh"
 #include <format>
 #include <stop_token>
 #include <thread>
 #include <windows.h>
 #include <VolkLog/log.hh>
 
-int render(const char* app_name, Mouse& mouse);
+int render(const char* app_name, volk::hid::Mouse& mouse);
 
 static constexpr volk::log::Logger logger{ "insurgency.main" };
 
-static void track_game(std::stop_token st, const volk::dma::Device& device, Mouse& mouse) {
+static void track_game(std::stop_token st, const volk::dma::Device& device, volk::hid::Mouse& mouse) {
     const auto session = [&mouse](const volk::dma::Process& process, std::stop_token session_st) { run_session(process, session_st, mouse); };
     volk::dma::run_sessions(st, device, "insurgency.exe", session, { .required_module = "client.dll" });
 }
@@ -37,7 +37,7 @@ int main() {
         return 1;
     }
 
-    Mouse mouse;
+    volk::hid::Mouse mouse;
     mouse.connect();
 
     std::jthread data_thread([&](std::stop_token st) {

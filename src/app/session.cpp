@@ -25,7 +25,7 @@ namespace {
     };
 }
 
-void run_session(const volk::dma::Process& process, std::stop_token st, Mouse& mouse) {
+void run_session(const volk::dma::Process& process, std::stop_token st, volk::hid::Mouse& mouse) {
     const uint64_t client = process.get_base_address("client.dll");
     const uint64_t engine = process.get_base_address("engine.dll");
     if (!client || !engine) return;
@@ -37,7 +37,7 @@ void run_session(const volk::dma::Process& process, std::stop_token st, Mouse& m
     session->run(st);
 }
 
-Session::Session(const volk::dma::Process& process, uint64_t client, uint64_t engine, Mouse& mouse)
+Session::Session(const volk::dma::Process& process, uint64_t client, uint64_t engine, volk::hid::Mouse& mouse)
     : client(client), engine(engine), mouse(mouse), recoil(client), io_context(process) {}
 
 void Session::run(std::stop_token st) {

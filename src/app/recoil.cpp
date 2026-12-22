@@ -22,7 +22,7 @@ void Recoil::gather(volk::dma::Gather& g, uint64_t player) {
     g.read(player + Offsets::C_BasePlayer::m_aimPunchAngle, &aim_punch);
 }
 
-void Recoil::update(const C_INSPlayer& player, const CViewSetup& view, const std::optional<Scope>& scope, Mouse& mouse) {
+void Recoil::update(const C_INSPlayer& player, const CViewSetup& view, const std::optional<Scope>& scope, volk::hid::Mouse& mouse) {
     constexpr float kick_duration = 0.1f;
     constexpr float kick_scale = 1.9f;
 

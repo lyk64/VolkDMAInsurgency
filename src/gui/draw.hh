@@ -6,9 +6,11 @@
 #include "VolkMath/math.hh"
 
 struct CViewSetup;
+struct ScopeView;
 struct C_INSPlayer;
 
 namespace draw {
+    [[nodiscard]] std::optional<volk::math::geometry::Bounds2D<float>> lens_bounds(const volk::math::Mat4x4f& view_matrix, const ScopeView& scope);
     [[nodiscard]] std::optional<volk::math::geometry::Bounds2D<float>> player_bounds(const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player);
     [[nodiscard]] std::optional<volk::math::projection::BoxCorners<float>> player_corners(const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player);
     void player_health_bar(ImDrawList* draw_list, const volk::math::geometry::Bounds2D<float>& bounds, const C_INSPlayer& player);

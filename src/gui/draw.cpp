@@ -9,6 +9,7 @@
 #include "VolkDMAOverlay/screen.hh"
 #include "sdk/bones.hh"
 #include "sdk/insplayer.hh"
+#include "sdk/scope.hh"
 #include "sdk/viewsetup.hh"
 
 namespace {
@@ -41,6 +42,16 @@ namespace {
             return volk::math::projection::world_to_screen(view_matrix, corner, volk::overlay::screen_size());
         });
     }
+}
+
+std::optional<volk::math::geometry::Bounds2D<float>> draw::lens_bounds(const volk::math::Mat4x4f& view_matrix, const ScopeView& scope) {
+    volk::math::geometry::Bounds2D<float> bounds;
+    for (const Vector& corner : scope.lens_corners) {
+        const auto screen = volk::math::projection::world_to_screen(view_matrix, corner, volk::overlay::screen_size());
+        if (!screen) return std::nullopt;
+        bounds.expand(*screen);
+    }
+    return bounds;
 }
 
 std::optional<volk::math::geometry::Bounds2D<float>> draw::player_bounds(const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player) {

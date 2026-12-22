@@ -56,7 +56,7 @@ volk::dma::Task Session::update_snapshot() {
     snapshot.store(std::make_shared<const Snapshot>(co_await read_snapshot()));
 }
 
-volk::dma::ValueTask<Snapshot> Session::read_snapshot() const {
+volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
     constexpr int32_t max_players = 49;
 
     const auto client_state = co_await volk::dma::read<uint32_t>(engine + Offsets::Engine::ClientState);
@@ -99,19 +99,32 @@ volk::dma::ValueTask<Snapshot> Session::read_snapshot() const {
             result.players.push_back(player);
     }
 
+    if (!result.local_player || !result.local_player->is_alive() || !result.local_player->is_aiming())
+        scope.reset();
+    else if (!scope)
+        scope = co_await read_scope(client, local_address);
+
     const uint64_t view_render = client + Offsets::Client::g_ViewRender;
     CViewSetup view;
     CViewSetup current_view;
+    uint32_t bone_counter{};
     {
         volk::dma::Gather g;
         view.gather(g, view_render + Offsets::CViewRender::m_View);
         current_view.gather(g, view_render + Offsets::CViewRender::m_CurrentView);
         for (auto& player : result.players) player.gather_bones(g);
+        if (scope) scope->gather_bones(g);
+        g.read(client + Offsets::Client::g_iModelBoneCounter, &bone_counter);
         co_await g;
     }
 
     const bool drawing_hud = current_view.m_flAspectRatio <= 0.0f;
     result.view = drawing_hud ? view : current_view;
+    if (scope && scope->m_iMostRecentModelBoneCounter == bone_counter) {
+        result.view.origin = view.origin;
+        result.view.angles = view.angles;
+    }
     result.view_matrix = result.view.world_to_screen_matrix();
+    if (scope && result.view.fov > 0.0f && result.view.fovViewmodel > 0.0f) result.scope = scope->view_from(result.view);
     co_return result;
 }

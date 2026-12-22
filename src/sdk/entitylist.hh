@@ -9,3 +9,8 @@ struct CEntInfo {
     uint32_t m_pNext{};
 };
 static_assert(sizeof(CEntInfo) == 0x10);
+
+inline constexpr uint32_t invalid_handle = 0xFFFFFFFF;
+
+[[nodiscard]] constexpr uint32_t handle_index(uint32_t handle) noexcept { return handle & 0xFFFF; }
+[[nodiscard]] constexpr int32_t handle_serial(uint32_t handle) noexcept { return static_cast<int32_t>(handle >> 16); }

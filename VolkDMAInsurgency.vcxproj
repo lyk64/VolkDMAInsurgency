@@ -50,6 +50,7 @@
     <ClCompile Include="src\gui\render.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\sdk\insplayer.cpp" />
+    <ClCompile Include="src\sdk\scope.cpp" />
     <ClCompile Include="src\sdk\viewsetup.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -61,6 +62,7 @@
     <ClInclude Include="src\sdk\clientstate.hh" />
     <ClInclude Include="src\sdk\entitylist.hh" />
     <ClInclude Include="src\sdk\insplayer.hh" />
+    <ClInclude Include="src\sdk\scope.hh" />
     <ClInclude Include="src\sdk\matrix3x4.hh" />
     <ClInclude Include="src\sdk\viewsetup.hh" />
   </ItemGroup>

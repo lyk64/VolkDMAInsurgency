@@ -6,6 +6,7 @@
 namespace Offsets {
     namespace Client {
         inline constexpr uint32_t s_EntityList = 0x6D73A0;
+        inline constexpr uint32_t g_iModelBoneCounter = 0x6B7470;
         inline constexpr uint32_t g_ViewRender = 0x7355A8;
     }
 
@@ -20,6 +21,7 @@ namespace Offsets {
 
     namespace CViewSetup {
         inline constexpr uint32_t fov = 0xA0;
+        inline constexpr uint32_t fovViewmodel = 0xA4;
         inline constexpr uint32_t origin = 0xA8;
         inline constexpr uint32_t angles = 0xB4;
         inline constexpr uint32_t m_flAspectRatio = 0xD0;
@@ -35,7 +37,12 @@ namespace Offsets {
         inline constexpr uint32_t m_EntPtrArray = 0x4;
     }
 
+    namespace model_t {
+        inline constexpr uint32_t name = 0x4;
+    }
+
     namespace C_BaseEntity {
+        inline constexpr uint32_t m_pModel = 0x64;
         inline constexpr uint32_t m_bDormant = 0xE1;
         inline constexpr uint32_t m_iTeamNum = 0xE8;
         inline constexpr uint32_t m_iHealth = 0xF4;
@@ -45,10 +52,35 @@ namespace Offsets {
     }
 
     namespace C_BaseAnimating {
+        inline constexpr uint32_t m_iMostRecentModelBoneCounter = 0xA40;
         inline constexpr uint32_t m_BoneAccessor = 0xA54;
     }
 
+    namespace C_BaseCombatCharacter {
+        inline constexpr uint32_t m_hActiveWeapon = 0x15B8;
+    }
+
+    namespace C_BasePlayer {
+        inline constexpr uint32_t m_hViewModel = 0x1A28;
+    }
+
+    namespace C_INSViewModel {
+        inline constexpr uint32_t attachments = 0xEB4;
+        inline constexpr uint32_t attachment_count = 0xEB8;
+    }
+
+    namespace C_INSWeapon {
+        inline constexpr uint32_t fov_wpn_scope = 0x1E1C;
+        inline constexpr uint32_t optic_upgrade = 0x2068;
+        inline constexpr uint32_t m_upgradeSlots = 0x4BB8;
+    }
+
+    namespace WeaponUpgrade {
+        inline constexpr uint32_t fov_wpn_scope = 0x2D0;
+    }
+
     namespace C_INSPlayer {
+        inline constexpr uint32_t m_iPlayerFlags = 0x2500;
         inline constexpr uint32_t m_iMaxHealth = 0x29AC;
     }
 

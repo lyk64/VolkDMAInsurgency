@@ -12,11 +12,13 @@
 #include "VolkDMA/process.hh"
 #include "VolkMath/math.hh"
 #include "sdk/insplayer.hh"
+#include "sdk/scope.hh"
 #include "sdk/viewsetup.hh"
 
 struct Snapshot {
     CViewSetup view;
     volk::math::Mat4x4f view_matrix;
+    std::optional<ScopeView> scope;
     std::optional<C_INSPlayer> local_player;
     std::vector<C_INSPlayer> players;
 };
@@ -31,10 +33,11 @@ public:
 
 private:
     [[nodiscard]] volk::dma::Task update_snapshot();
-    [[nodiscard]] volk::dma::ValueTask<Snapshot> read_snapshot() const;
+    [[nodiscard]] volk::dma::ValueTask<Snapshot> read_snapshot();
 
     uint64_t client;
     uint64_t engine;
+    std::optional<Scope> scope;
     volk::dma::IoContext io_context;
 };
 

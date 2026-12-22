@@ -17,6 +17,11 @@ enum class LifeState : uint8_t {
     DiscardBody = 4,
 };
 
+enum class PlayerFlags : uint32_t {
+    Aiming = 1 << 0,
+    BipodDeployed = 1 << 1,
+};
+
 struct C_INSPlayer {
     uint32_t address{};
 
@@ -24,6 +29,7 @@ struct C_INSPlayer {
     int32_t m_iTeamNum{};
     int32_t m_iHealth{};
     int32_t m_iMaxHealth{};
+    uint32_t m_iPlayerFlags{};
     Vector m_vecViewOffset;
     Vector m_vecOrigin;
     LifeState m_lifeState{};
@@ -34,6 +40,8 @@ struct C_INSPlayer {
     void gather_bones(volk::dma::Gather& g);
 
     [[nodiscard]] bool is_alive() const noexcept { return m_lifeState == LifeState::Alive && m_iHealth > 0; }
+    [[nodiscard]] bool has_flag(PlayerFlags flag) const noexcept { return (m_iPlayerFlags & std::to_underlying(flag)) != 0; }
+    [[nodiscard]] bool is_aiming() const noexcept { return has_flag(PlayerFlags::Aiming) || has_flag(PlayerFlags::BipodDeployed); }
     [[nodiscard]] float health_fraction() const noexcept { return static_cast<float>(m_iHealth) / static_cast<float>(m_iMaxHealth); }
     [[nodiscard]] bool has_current_bones() const noexcept;
     [[nodiscard]] Vector bone_position(Bones bone) const noexcept { return body_bones[std::to_underlying(bone)].origin(); }

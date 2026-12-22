@@ -82,7 +82,7 @@ volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
     for (const auto& [slot, info] : std::views::enumerate(slots)) {
         if (!info.m_pEntity) continue;
         if (slot == player_slot) local_address = info.m_pEntity;
-        connected.push_back({ .address = info.m_pEntity });
+        connected.push_back({ .address = info.m_pEntity, .handle = make_handle(static_cast<uint32_t>(slot + 1), info.m_SerialNumber) });
     }
 
     {
@@ -98,6 +98,9 @@ volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
         else if (player.is_alive() && !player.m_bDormant)
             result.players.push_back(player);
     }
+
+    if (result.local_player)
+        std::erase_if(result.players, [&](const C_INSPlayer& player) { return result.local_player->is_watching(player); });
 
     if (!result.local_player || !result.local_player->is_alive() || !result.local_player->is_aiming())
         scope.reset();

@@ -62,6 +62,8 @@ namespace Offsets {
 
     namespace C_BasePlayer {
         inline constexpr uint32_t m_hViewModel = 0x1A28;
+        inline constexpr uint32_t m_iObserverMode = 0x1A74;
+        inline constexpr uint32_t m_hObserverTarget = 0x1A78;
     }
 
     namespace C_INSViewModel {

@@ -33,6 +33,9 @@
     <ClCompile Include="src\sdk\insplayer.cpp">
       <Filter>src\sdk</Filter>
     </ClCompile>
+    <ClCompile Include="src\sdk\model.cpp">
+      <Filter>src\sdk</Filter>
+    </ClCompile>
     <ClCompile Include="src\sdk\scope.cpp">
       <Filter>src\sdk</Filter>
     </ClCompile>
@@ -63,6 +66,9 @@
       <Filter>src\sdk</Filter>
     </ClInclude>
     <ClInclude Include="src\sdk\insplayer.hh">
+      <Filter>src\sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sdk\model.hh">
       <Filter>src\sdk</Filter>
     </ClInclude>
     <ClInclude Include="src\sdk\scope.hh">

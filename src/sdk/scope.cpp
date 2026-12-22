@@ -8,6 +8,7 @@
 
 #include "core/offsets.hh"
 #include "entitylist.hh"
+#include "model.hh"
 
 namespace {
     constexpr int32_t optic_slot = 0;
@@ -40,8 +41,6 @@ namespace {
     static_assert(sizeof(AttachmentNode) == 0x10);
 
     [[nodiscard]] std::optional<ScopeLens> find_lens(std::string_view model) {
-        model.remove_prefix(model.rfind('/') + 1);
-        model = model.substr(0, model.find('.'));
         const auto lens = std::ranges::find(lenses, model, &std::pair<std::string_view, ScopeLens>::first);
         return lens != lenses.end() ? std::optional{ lens->second } : std::nullopt;
     }
@@ -170,9 +169,7 @@ volk::dma::ValueTask<std::optional<Scope>> read_scope(uint64_t client, uint32_t 
     }
     if (!scope.m_pBones || !model) co_return std::nullopt;
 
-    auto name = co_await volk::dma::read<std::array<char, 64>>(model + Offsets::model_t::name);
-    name.back() = 0;
-    const auto lens = find_lens(name.data());
+    const auto lens = find_lens(co_await read_model_name(model));
     if (!lens) co_return std::nullopt;
 
     scope.lens = *lens;

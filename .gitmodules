@@ -13,3 +13,6 @@
 [submodule "external/VolkMath"]
 	path = external/VolkMath
 	url = https://github.com/lyk64/VolkMath
+[submodule "external/VolkHIDComms"]
+	path = external/VolkHIDComms
+	url = https://github.com/lyk64/VolkHIDComms

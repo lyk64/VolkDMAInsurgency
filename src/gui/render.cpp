@@ -1,4 +1,5 @@
 #include "app/session.hh"
+#include "core/mouse.hh"
 #include "draw.hh"
 #include <algorithm>
 #include <optional>
@@ -18,6 +19,22 @@ namespace {
         if (ImGui::RadioButton("2D box", style == BoxStyle::Box2D)) style = BoxStyle::Box2D;
         ImGui::SameLine();
         if (ImGui::RadioButton("3D box", style == BoxStyle::Box3D)) style = BoxStyle::Box3D;
+    }
+
+    void render_mouse(Mouse& mouse) {
+        if (mouse.is_connecting()) {
+            ImGui::TextUnformatted("Mouse: connecting...");
+        }
+        else if (mouse.device().empty()) {
+            ImGui::TextUnformatted("Mouse: not connected");
+            ImGui::SameLine();
+            if (ImGui::Button("Connect")) mouse.connect();
+        }
+        else {
+            ImGui::Text("Mouse: %s", mouse.device().c_str());
+            ImGui::SameLine();
+            if (ImGui::Button("Test")) mouse.move(100, 0);
+        }
     }
 
     float distance_in_meters(const C_INSPlayer& from, const C_INSPlayer& to) {
@@ -106,7 +123,7 @@ namespace {
     }
 }
 
-int render(const char* app_name) {
+int render(const char* app_name, Mouse& mouse) {
     volk::overlay::Overlay overlay;
     if (!overlay.init(app_name))
         return 1;
@@ -120,6 +137,7 @@ int render(const char* app_name) {
 
         if (auto window = menu.begin()) {
             render_box_style(box_style);
+            render_mouse(mouse);
             if (snapshot)
                 render_players(*snapshot);
             else

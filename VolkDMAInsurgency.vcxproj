@@ -36,6 +36,7 @@
   <Import Project="external\VolkMath\VolkMath.props" />
   <Import Project="external\VolkDMAOverlay\VolkDMAOverlay.props" />
   <Import Project="external\VolkDMA\VolkDMA.props" />
+  <Import Project="external\VolkHIDComms\VolkHIDComms.props" />
   <ItemDefinitionGroup>
     <ClCompile>
       <AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -46,6 +47,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\app\session.cpp" />
+    <ClCompile Include="src\core\mouse.cpp" />
     <ClCompile Include="src\gui\draw.cpp" />
     <ClCompile Include="src\gui\render.cpp" />
     <ClCompile Include="src\main.cpp" />
@@ -57,6 +59,7 @@
   <ItemGroup>
     <ClInclude Include="src\app\session.hh" />
     <ClInclude Include="src\core\math_aliases.hh" />
+    <ClInclude Include="src\core\mouse.hh" />
     <ClInclude Include="src\core\offsets.hh" />
     <ClInclude Include="src\gui\draw.hh" />
     <ClInclude Include="src\sdk\bones.hh" />

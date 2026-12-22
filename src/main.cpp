@@ -2,13 +2,14 @@
 #include "VolkDMA/device.hh"
 #include "VolkDMA/session.hh"
 #include "app/session.hh"
+#include "core/mouse.hh"
 #include <format>
 #include <stop_token>
 #include <thread>
 #include <windows.h>
 #include <VolkLog/log.hh>
 
-int render(const char* app_name);
+int render(const char* app_name, Mouse& mouse);
 
 static constexpr volk::log::Logger logger{ "insurgency.main" };
 
@@ -35,9 +36,12 @@ int main() {
         return 1;
     }
 
+    Mouse mouse;
+    mouse.connect();
+
     std::jthread data_thread([&](std::stop_token st) {
         volk::log::make_logged_callable("insurgency.data", track_game)(st, *device);
     });
 
-    return render(app_name);
+    return render(app_name, mouse);
 }

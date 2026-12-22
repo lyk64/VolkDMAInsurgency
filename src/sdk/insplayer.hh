@@ -34,6 +34,7 @@ struct C_INSPlayer {
     void gather_bones(volk::dma::Gather& g);
 
     [[nodiscard]] bool is_alive() const noexcept { return m_lifeState == LifeState::Alive && m_iHealth > 0; }
+    [[nodiscard]] float health_fraction() const noexcept { return static_cast<float>(m_iHealth) / static_cast<float>(m_iMaxHealth); }
     [[nodiscard]] bool has_current_bones() const noexcept;
     [[nodiscard]] Vector bone_position(Bones bone) const noexcept { return body_bones[std::to_underlying(bone)].origin(); }
 };

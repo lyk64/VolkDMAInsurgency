@@ -1,10 +1,23 @@
 #include "app/session.hh"
 #include "draw.hh"
+#include <ranges>
 #include <imgui.h>
+#include "VolkDMAOverlay/draw.hh"
 #include "VolkDMAOverlay/menu.hh"
 #include "VolkDMAOverlay/overlay.hh"
 
 namespace {
+    enum class BoxStyle {
+        Box2D,
+        Box3D,
+    };
+
+    void render_box_style(BoxStyle& style) {
+        if (ImGui::RadioButton("2D box", style == BoxStyle::Box2D)) style = BoxStyle::Box2D;
+        ImGui::SameLine();
+        if (ImGui::RadioButton("3D box", style == BoxStyle::Box3D)) style = BoxStyle::Box3D;
+    }
+
     float distance_in_meters(const C_INSPlayer& from, const C_INSPlayer& to) {
         constexpr float meters_per_unit = 0.0254f;
         return from.m_vecOrigin.distance(to.m_vecOrigin) * meters_per_unit;
@@ -28,7 +41,7 @@ namespace {
         }
     }
 
-    void draw_players(const Snapshot& snapshot) {
+    void draw_players(const Snapshot& snapshot, BoxStyle box_style) {
         if (!snapshot.local_player) return;
 
         const C_INSPlayer& local = *snapshot.local_player;
@@ -36,10 +49,20 @@ namespace {
         for (const C_INSPlayer& player : snapshot.players) {
             const bool friendly = player.m_iTeamNum == local.m_iTeamNum;
             const ImU32 color = friendly ? IM_COL32(0, 255, 0, 255) : IM_COL32(255, 0, 0, 255);
-            if (const auto bounds = draw::player_bounds(snapshot.view_matrix, player)) {
-                draw::player_box(draw_list, *bounds, color);
+            const float distance = distance_in_meters(local, player);
+            if (box_style == BoxStyle::Box3D) {
+                if (const auto corners = draw::player_corners(snapshot.view_matrix, player)) {
+                    volk::math::geometry::Bounds2D<float> top_face;
+                    for (const auto& corner : *corners | std::views::drop(4)) top_face.expand(corner);
+                    volk::overlay::draw::box_3d(draw_list, *corners, color);
+                    draw::player_health_bar_3d(draw_list, *corners, player);
+                    draw::player_distance(draw_list, top_face, distance, color);
+                }
+            }
+            else if (const auto bounds = draw::player_bounds(snapshot.view_matrix, player)) {
+                volk::overlay::draw::box(draw_list, *bounds, color);
                 draw::player_health_bar(draw_list, *bounds, player);
-                draw::player_distance(draw_list, *bounds, distance_in_meters(local, player), color);
+                draw::player_distance(draw_list, *bounds, distance, color);
             }
             draw::player_skeleton(draw_list, snapshot.view_matrix, player, color);
             draw::player_fov_arrow(draw_list, snapshot.view, snapshot.view_matrix, player, color);
@@ -53,12 +76,14 @@ int render(const char* app_name) {
         return 1;
 
     volk::overlay::Menu menu{ app_name };
+    BoxStyle box_style{};
 
     while (auto frame = overlay.next_frame()) {
         const auto session = current_session.load();
         const auto snapshot = session ? session->snapshot.load() : nullptr;
 
         if (auto window = menu.begin()) {
+            render_box_style(box_style);
             if (snapshot)
                 render_players(*snapshot);
             else
@@ -66,7 +91,7 @@ int render(const char* app_name) {
         }
 
         if (snapshot)
-            draw_players(*snapshot);
+            draw_players(*snapshot, box_style);
     }
 
     return 0;

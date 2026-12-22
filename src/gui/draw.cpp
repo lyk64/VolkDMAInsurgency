@@ -1,10 +1,8 @@
 #include "draw.hh"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <format>
-#include <limits>
 #include <utility>
 
 #include "VolkDMAOverlay/draw.hh"
@@ -14,60 +12,96 @@
 #include "sdk/viewsetup.hh"
 
 namespace {
-    [[nodiscard]] bool add_box(draw::ScreenBounds& bounds, const volk::math::Mat4x4f& view_matrix, const Vector& mins, const Vector& maxs) {
-        for (const float x : { mins.x, maxs.x }) {
-            for (const float y : { mins.y, maxs.y }) {
-                for (const float z : { mins.z, maxs.z }) {
-                    const auto corner = volk::math::projection::world_to_screen(view_matrix, Vector{ x, y, z }, volk::overlay::screen_size());
-                    if (!corner) return false;
+    constexpr float body_padding = 6.0f;
+    constexpr float health_bar_gap = 3.0f;
+    constexpr float health_bar_width = 3.0f;
+    constexpr ImU32 health_bar_color = IM_COL32(0, 255, 0, 255);
+    constexpr ImU32 health_bar_background = IM_COL32(40, 40, 40, 200);
 
-                    bounds.top_left = { std::min(bounds.top_left.x, corner->x), std::min(bounds.top_left.y, corner->y) };
-                    bounds.bottom_right = { std::max(bounds.bottom_right.x, corner->x), std::max(bounds.bottom_right.y, corner->y) };
-                }
-            }
-        }
-        return true;
+    using AABB = volk::math::geometry::AABB<float>;
+
+    [[nodiscard]] AABB hull_box(const C_INSPlayer& player) {
+        constexpr float half_width = 16.0f;
+        return {
+            .min = player.m_vecOrigin + Vector{ -half_width, -half_width, 0.0f },
+            .max = player.m_vecOrigin + Vector{ half_width, half_width, player.m_vecViewOffset.z + body_padding },
+        };
+    }
+
+    [[nodiscard]] AABB body_box(const C_INSPlayer& player) {
+        if (!player.has_current_bones()) return hull_box(player);
+
+        AABB box;
+        for (const matrix3x4_t& bone : player.body_bones) box.expand(bone.origin());
+        return box.padded(body_padding);
+    }
+
+    [[nodiscard]] std::optional<volk::math::projection::BoxCorners<float>> project_corners(const volk::math::Mat4x4f& view_matrix, const AABB& box) {
+        return volk::math::projection::project_corners(box.corners(), [&](const Vector& corner) {
+            return volk::math::projection::world_to_screen(view_matrix, corner, volk::overlay::screen_size());
+        });
     }
 }
 
-std::optional<draw::ScreenBounds> draw::player_bounds(const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player) {
-    constexpr float infinity = std::numeric_limits<float>::infinity();
-    constexpr float padding = 6.0f;
-    constexpr float half_width = 16.0f;
+std::optional<volk::math::geometry::Bounds2D<float>> draw::player_bounds(const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player) {
+    volk::math::geometry::Bounds2D<float> bounds;
+    const auto expand = [&](const AABB& box) {
+        const auto corners = project_corners(view_matrix, box);
+        if (!corners) return false;
+        for (const auto& corner : *corners) bounds.expand(corner);
+        return true;
+    };
 
-    ScreenBounds bounds{ .top_left = { infinity, infinity }, .bottom_right = { -infinity, -infinity } };
     if (player.has_current_bones()) {
-        constexpr Vector around_bone{ padding, padding, padding };
         for (const matrix3x4_t& bone : player.body_bones) {
-            if (!add_box(bounds, view_matrix, bone.origin() - around_bone, bone.origin() + around_bone)) return std::nullopt;
+            const AABB point{ .min = bone.origin(), .max = bone.origin() };
+            if (!expand(point.padded(body_padding))) return std::nullopt;
         }
     }
-    else {
-        const Vector mins{ -half_width, -half_width, 0.0f };
-        const Vector maxs{ half_width, half_width, player.m_vecViewOffset.z + padding };
-        if (!add_box(bounds, view_matrix, player.m_vecOrigin + mins, player.m_vecOrigin + maxs)) return std::nullopt;
+    else if (!expand(hull_box(player))) {
+        return std::nullopt;
     }
     return bounds;
 }
 
-void draw::player_box(ImDrawList* draw_list, const ScreenBounds& bounds, ImU32 color) {
-    draw_list->AddRect(bounds.top_left, bounds.bottom_right, color);
+std::optional<volk::math::projection::BoxCorners<float>> draw::player_corners(const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player) {
+    return project_corners(view_matrix, body_box(player));
 }
 
-void draw::player_health_bar(ImDrawList* draw_list, const ScreenBounds& bounds, const C_INSPlayer& player) {
-    constexpr float gap = 3.0f;
-    constexpr float width = 3.0f;
-
-    const float right = bounds.top_left.x - gap;
-    const float fraction = static_cast<float>(player.m_iHealth) / static_cast<float>(player.m_iMaxHealth);
-    volk::overlay::draw::fill_bar(draw_list, { right - width, bounds.top_left.y }, { right, bounds.bottom_right.y }, fraction, IM_COL32(0, 255, 0, 255), IM_COL32(40, 40, 40, 200));
+void draw::player_health_bar(ImDrawList* draw_list, const volk::math::geometry::Bounds2D<float>& bounds, const C_INSPlayer& player) {
+    const float right = bounds.min.x - health_bar_gap;
+    volk::overlay::draw::fill_bar(draw_list, { right - health_bar_width, bounds.min.y }, { right, bounds.max.y }, player.health_fraction(), health_bar_color, health_bar_background);
 }
 
-void draw::player_distance(ImDrawList* draw_list, const ScreenBounds& bounds, float meters, ImU32 color) {
+void draw::player_health_bar_3d(ImDrawList* draw_list, const volk::math::projection::BoxCorners<float>& corners, const C_INSPlayer& player) {
+    size_t leftmost = 0;
+    for (size_t i = 1; i < 4; ++i) {
+        if (corners[i].x + corners[i | 4].x < corners[leftmost].x + corners[leftmost | 4].x) leftmost = i;
+    }
+
+    const auto& bottom = corners[leftmost];
+    const auto edge = corners[leftmost | 4] - bottom;
+    const float length = edge.length();
+    if (length < 1.0f) return;
+
+    const ImVec2 outward{ edge.y / length, -edge.x / length };
+    const auto point = [&](float height, float distance) {
+        return ImVec2{ bottom.x + edge.x * height + outward.x * distance, bottom.y + edge.y * height + outward.y * distance };
+    };
+    const auto fill = [&](float height, ImU32 color) {
+        constexpr float near_side = health_bar_gap;
+        constexpr float far_side = health_bar_gap + health_bar_width;
+        draw_list->AddQuadFilled(point(height, far_side), point(height, near_side), point(0.0f, near_side), point(0.0f, far_side), color);
+    };
+    fill(1.0f, health_bar_background);
+    fill(std::clamp(player.health_fraction(), 0.0f, 1.0f), health_bar_color);
+}
+
+void draw::player_distance(ImDrawList* draw_list, const volk::math::geometry::Bounds2D<float>& bounds, float meters, ImU32 color) {
     constexpr float gap = 4.0f;
 
-    const float center_x = (bounds.top_left.x + bounds.bottom_right.x) * 0.5f;
-    volk::overlay::draw::label(draw_list, { center_x, bounds.top_left.y - gap }, std::format("{:.0f}m", meters), color);
+    const float center_x = (bounds.min.x + bounds.max.x) * 0.5f;
+    volk::overlay::draw::label(draw_list, { center_x, bounds.min.y - gap }, std::format("{:.0f}m", meters), color);
 }
 
 void draw::player_skeleton(ImDrawList* draw_list, const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player, ImU32 color) {

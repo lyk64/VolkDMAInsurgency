@@ -13,8 +13,9 @@ int render(const char* app_name, Mouse& mouse);
 
 static constexpr volk::log::Logger logger{ "insurgency.main" };
 
-static void track_game(std::stop_token st, const volk::dma::Device& device) {
-    volk::dma::run_sessions(st, device, "insurgency.exe", run_session, { .required_module = "client.dll" });
+static void track_game(std::stop_token st, const volk::dma::Device& device, Mouse& mouse) {
+    const auto session = [&mouse](const volk::dma::Process& process, std::stop_token session_st) { run_session(process, session_st, mouse); };
+    volk::dma::run_sessions(st, device, "insurgency.exe", session, { .required_module = "client.dll" });
 }
 
 int main() {
@@ -40,7 +41,7 @@ int main() {
     mouse.connect();
 
     std::jthread data_thread([&](std::stop_token st) {
-        volk::log::make_logged_callable("insurgency.data", track_game)(st, *device);
+        volk::log::make_logged_callable("insurgency.data", track_game)(st, *device, mouse);
     });
 
     return render(app_name, mouse);

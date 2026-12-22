@@ -1,3 +1,4 @@
+#include "app/recoil.hh"
 #include "app/session.hh"
 #include "core/mouse.hh"
 #include "draw.hh"
@@ -35,6 +36,9 @@ namespace {
             ImGui::SameLine();
             if (ImGui::Button("Test")) mouse.move(100, 0);
         }
+
+        bool enabled = recoil_control;
+        if (ImGui::Checkbox("Recoil control", &enabled)) recoil_control = enabled;
     }
 
     float distance_in_meters(const C_INSPlayer& from, const C_INSPlayer& to) {

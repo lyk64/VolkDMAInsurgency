@@ -46,6 +46,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\app\recoil.cpp" />
     <ClCompile Include="src\app\session.cpp" />
     <ClCompile Include="src\core\mouse.cpp" />
     <ClCompile Include="src\gui\draw.cpp" />
@@ -57,6 +58,7 @@
     <ClCompile Include="src\sdk\viewsetup.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\app\recoil.hh" />
     <ClInclude Include="src\app\session.hh" />
     <ClInclude Include="src\core\math_aliases.hh" />
     <ClInclude Include="src\core\mouse.hh" />
@@ -64,6 +66,7 @@
     <ClInclude Include="src\gui\draw.hh" />
     <ClInclude Include="src\sdk\bones.hh" />
     <ClInclude Include="src\sdk\clientstate.hh" />
+    <ClInclude Include="src\sdk\convar.hh" />
     <ClInclude Include="src\sdk\entitylist.hh" />
     <ClInclude Include="src\sdk\insplayer.hh" />
     <ClInclude Include="src\sdk\model.hh" />

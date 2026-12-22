@@ -7,11 +7,23 @@ namespace Offsets {
     namespace Client {
         inline constexpr uint32_t s_EntityList = 0x6D73A0;
         inline constexpr uint32_t g_iModelBoneCounter = 0x6B7470;
+        inline constexpr uint32_t gHUD = 0x70CD70;
+        inline constexpr uint32_t sensitivity = 0x7128A0;
         inline constexpr uint32_t g_ViewRender = 0x7355A8;
+        inline constexpr uint32_t cl_zoom_sensitivity = 0x748268;
+        inline constexpr uint32_t cl_zoom_sensitivity_scope = 0x7482C0;
     }
 
     namespace Engine {
         inline constexpr uint32_t ClientState = 0x3C2BD0;
+    }
+
+    namespace ConVar {
+        inline constexpr uint32_t m_fValue = 0x2C;
+    }
+
+    namespace CHud {
+        inline constexpr uint32_t m_flMouseSensitivity = 0x4;
     }
 
     namespace CViewRender {
@@ -61,7 +73,9 @@ namespace Offsets {
     }
 
     namespace C_BasePlayer {
+        inline constexpr uint32_t m_aimPunchAngle = 0x16E0;
         inline constexpr uint32_t m_hViewModel = 0x1A28;
+        inline constexpr uint32_t m_iDefaultFOV = 0x1A40;
         inline constexpr uint32_t m_iObserverMode = 0x1A74;
         inline constexpr uint32_t m_hObserverTarget = 0x1A78;
     }
@@ -83,6 +97,8 @@ namespace Offsets {
 
     namespace C_INSPlayer {
         inline constexpr uint32_t m_iPlayerFlags = 0x2500;
+        inline constexpr uint32_t recoil_kick_time = 0x2628;
+        inline constexpr uint32_t recoil_kick = 0x262C;
         inline constexpr uint32_t m_iMaxHealth = 0x29AC;
     }
 

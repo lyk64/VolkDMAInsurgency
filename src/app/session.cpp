@@ -25,20 +25,20 @@ namespace {
     };
 }
 
-void run_session(const volk::dma::Process& process, std::stop_token st) {
+void run_session(const volk::dma::Process& process, std::stop_token st, Mouse& mouse) {
     const uint64_t client = process.get_base_address("client.dll");
     const uint64_t engine = process.get_base_address("engine.dll");
     if (!client || !engine) return;
 
     logger.info("client.dll is at {:#x}, engine.dll at {:#x}.", client, engine);
 
-    const auto session = std::make_shared<Session>(process, client, engine);
+    const auto session = std::make_shared<Session>(process, client, engine, mouse);
     const Publication publication(session);
     session->run(st);
 }
 
-Session::Session(const volk::dma::Process& process, uint64_t client, uint64_t engine)
-    : client(client), engine(engine), io_context(process) {}
+Session::Session(const volk::dma::Process& process, uint64_t client, uint64_t engine, Mouse& mouse)
+    : client(client), engine(engine), mouse(mouse), recoil(client), io_context(process) {}
 
 void Session::run(std::stop_token st) {
     const volk::dma::IoContext::Binding binding(io_context);
@@ -117,6 +117,7 @@ volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
         current_view.gather(g, view_render + Offsets::CViewRender::m_CurrentView);
         for (auto& player : result.players) player.gather_bones(g);
         if (scope) scope->gather_bones(g);
+        if (result.local_player) recoil.gather(g, local_address);
         g.read(client + Offsets::Client::g_iModelBoneCounter, &bone_counter);
         co_await g;
     }
@@ -127,6 +128,7 @@ volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
         result.view.origin = view.origin;
         result.view.angles = view.angles;
     }
+    if (result.local_player) recoil.update(*result.local_player, result.view, scope, mouse);
     result.view_matrix = result.view.world_to_screen_matrix();
     if (scope && result.view.fov > 0.0f && result.view.fovViewmodel > 0.0f) result.scope = scope->view_from(result.view);
     co_return result;

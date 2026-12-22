@@ -18,6 +18,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\app\recoil.cpp">
+      <Filter>src\app</Filter>
+    </ClCompile>
     <ClCompile Include="src\app\session.cpp">
       <Filter>src\app</Filter>
     </ClCompile>
@@ -47,6 +50,9 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\app\recoil.hh">
+      <Filter>src\app</Filter>
+    </ClInclude>
     <ClInclude Include="src\app\session.hh">
       <Filter>src\app</Filter>
     </ClInclude>
@@ -66,6 +72,9 @@
       <Filter>src\sdk</Filter>
     </ClInclude>
     <ClInclude Include="src\sdk\clientstate.hh">
+      <Filter>src\sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sdk\convar.hh">
       <Filter>src\sdk</Filter>
     </ClInclude>
     <ClInclude Include="src\sdk\entitylist.hh">

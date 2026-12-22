@@ -11,6 +11,8 @@
 #include "VolkDMA/iocontext.hh"
 #include "VolkDMA/process.hh"
 #include "VolkMath/math.hh"
+#include "app/recoil.hh"
+#include "core/mouse.hh"
 #include "sdk/insplayer.hh"
 #include "sdk/scope.hh"
 #include "sdk/viewsetup.hh"
@@ -25,7 +27,7 @@ struct Snapshot {
 
 class Session {
 public:
-    Session(const volk::dma::Process& process, uint64_t client, uint64_t engine);
+    Session(const volk::dma::Process& process, uint64_t client, uint64_t engine, Mouse& mouse);
 
     void run(std::stop_token st);
 
@@ -37,10 +39,12 @@ private:
 
     uint64_t client;
     uint64_t engine;
+    Mouse& mouse;
+    Recoil recoil;
     std::optional<Scope> scope;
     volk::dma::IoContext io_context;
 };
 
 inline std::atomic<std::shared_ptr<Session>> current_session;
 
-void run_session(const volk::dma::Process& process, std::stop_token st);
+void run_session(const volk::dma::Process& process, std::stop_token st, Mouse& mouse);

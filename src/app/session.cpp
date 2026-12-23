@@ -37,17 +37,18 @@ namespace {
 void run_session(const volk::dma::Process& process, std::stop_token st, volk::hid::Mouse& mouse) {
     const uint64_t client = process.get_base_address("client.dll");
     const uint64_t engine = process.get_base_address("engine.dll");
-    if (!client || !engine) return;
+    const uint64_t datacache = process.get_base_address("datacache.dll");
+    if (!client || !engine || !datacache) return;
 
     logger.info("client.dll is at {:#x}, engine.dll at {:#x}.", client, engine);
 
-    const auto session = std::make_shared<Session>(process, client, engine, mouse);
+    const auto session = std::make_shared<Session>(process, client, engine, datacache, mouse);
     const Publication publication(session);
     session->run(st);
 }
 
-Session::Session(const volk::dma::Process& process, uint64_t client, uint64_t engine, volk::hid::Mouse& mouse)
-    : client(client), engine(engine), mouse(mouse), recoil(client), io_context(process) {}
+Session::Session(const volk::dma::Process& process, uint64_t client, uint64_t engine, uint64_t datacache, volk::hid::Mouse& mouse)
+    : client(client), engine(engine), datacache(datacache), mouse(mouse), recoil(client), io_context(process) {}
 
 void Session::run(std::stop_token st) {
     const volk::dma::IoContext::Binding binding(io_context);
@@ -90,8 +91,8 @@ volk::dma::Task Session::load_world() {
     if (world || now < next_world_read) co_return;
 
     next_world_read = now + std::chrono::seconds{ 1 };
-    world = co_await read_world_collision(engine);
-    if (world) logger.info("Loaded the map ({} brushes, {} terrain triangles).", world->brushes.size(), world->terrain.size());
+    world = co_await read_world_collision(engine, datacache);
+    if (world) logger.info("Loaded the map ({} brushes, {} terrain and {} prop triangles).", world->brushes.size(), world->terrain.size(), world->props.size());
 }
 
 volk::dma::ValueTask<Snapshot> Session::read_snapshot() {

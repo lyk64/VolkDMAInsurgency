@@ -56,6 +56,7 @@
     <ClCompile Include="src\sdk\insplayer.cpp" />
     <ClCompile Include="src\sdk\model.cpp" />
     <ClCompile Include="src\sdk\scope.cpp" />
+    <ClCompile Include="src\sdk\staticprops.cpp" />
     <ClCompile Include="src\sdk\terrain.cpp" />
     <ClCompile Include="src\sdk\triangletree.cpp" />
     <ClCompile Include="src\sdk\viewsetup.cpp" />
@@ -77,6 +78,7 @@
     <ClInclude Include="src\sdk\insplayer.hh" />
     <ClInclude Include="src\sdk\model.hh" />
     <ClInclude Include="src\sdk\scope.hh" />
+    <ClInclude Include="src\sdk\staticprops.hh" />
     <ClInclude Include="src\sdk\terrain.hh" />
     <ClInclude Include="src\sdk\triangletree.hh" />
     <ClInclude Include="src\sdk\viewsetup.hh" />

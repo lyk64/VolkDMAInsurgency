@@ -31,7 +31,7 @@ struct Snapshot {
 
 class Session {
 public:
-    Session(const volk::dma::Process& process, uint64_t client, uint64_t engine, volk::hid::Mouse& mouse);
+    Session(const volk::dma::Process& process, uint64_t client, uint64_t engine, uint64_t datacache, volk::hid::Mouse& mouse);
 
     void run(std::stop_token st);
 
@@ -46,6 +46,7 @@ private:
 
     uint64_t client;
     uint64_t engine;
+    uint64_t datacache;
     volk::hid::Mouse& mouse;
     Recoil recoil;
     std::optional<Scope> scope;

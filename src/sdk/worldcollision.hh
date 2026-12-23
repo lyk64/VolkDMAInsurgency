@@ -71,9 +71,10 @@ struct WorldCollision {
     std::vector<cbrushside_t> brushsides;
     std::vector<cboxbrush_t> boxbrushes;
     TriangleTree terrain;
+    TriangleTree props;
 
     [[nodiscard]] bool is_valid() const;
     [[nodiscard]] bool blocks(const Vector& from, const Vector& to) const;
 };
 
-[[nodiscard]] volk::dma::ValueTask<std::optional<WorldCollision>> read_world_collision(uint64_t engine);
+[[nodiscard]] volk::dma::ValueTask<std::optional<WorldCollision>> read_world_collision(uint64_t engine, uint64_t datacache);

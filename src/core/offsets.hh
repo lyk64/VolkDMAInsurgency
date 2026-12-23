@@ -20,6 +20,39 @@ namespace Offsets {
         inline constexpr uint32_t g_BSPData = 0x6625E8;
         inline constexpr uint32_t g_DispCollTreeCount = 0x664890;
         inline constexpr uint32_t g_pDispCollTrees = 0x664894;
+        inline constexpr uint32_t s_StaticPropMgr = 0x698154;
+    }
+
+    namespace DataCache {
+        inline constexpr uint32_t g_MDLCache = 0x43CF0;
+    }
+
+    namespace CStaticPropMgr {
+        inline constexpr uint32_t m_StaticProps = 0x20;
+        inline constexpr uint32_t m_StaticProps_count = 0x2C;
+    }
+
+    namespace CMDLCache {
+        inline constexpr uint32_t m_MDLDict = 0x28;
+        inline constexpr uint32_t entry_size = 0x10;
+        inline constexpr uint32_t entry_studio_data = 0xC;
+    }
+
+    namespace studiodata_t {
+        inline constexpr uint32_t m_pVCollide = 0xC;
+    }
+
+    namespace vcollide_t {
+        inline constexpr uint32_t solids = 0xC;
+    }
+
+    namespace CPhysCollide {
+        inline constexpr uint32_t m_pCompactSurface = 0x4;
+    }
+
+    namespace IVP_Compact_Surface {
+        inline constexpr uint32_t byte_size = 0x1C;
+        inline constexpr uint32_t offset_ledgetree_root = 0x20;
     }
 
     namespace CCollisionBSPData {
@@ -65,6 +98,7 @@ namespace Offsets {
 
     namespace model_t {
         inline constexpr uint32_t name = 0x4;
+        inline constexpr uint32_t studio = 0x138;
     }
 
     namespace C_BaseEntity {

@@ -6,6 +6,7 @@
 
 #include "contents.hh"
 #include "core/offsets.hh"
+#include "staticprops.hh"
 #include "terrain.hh"
 
 namespace {
@@ -115,10 +116,10 @@ bool WorldCollision::is_valid() const {
 }
 
 bool WorldCollision::blocks(const Vector& from, const Vector& to) const {
-    return Tracer{ *this, from, to }.blocked(0, from, to) || terrain.blocks(from, to);
+    return Tracer{ *this, from, to }.blocked(0, from, to) || terrain.blocks(from, to) || props.blocks(from, to);
 }
 
-volk::dma::ValueTask<std::optional<WorldCollision>> read_world_collision(uint64_t engine) {
+volk::dma::ValueTask<std::optional<WorldCollision>> read_world_collision(uint64_t engine, uint64_t datacache) {
     const uint64_t data = engine + Offsets::Engine::g_BSPData;
     Table brushsides, boxbrushes, planes, nodes, leafs, leafbrushes, brushes;
     {
@@ -143,5 +144,6 @@ volk::dma::ValueTask<std::optional<WorldCollision>> read_world_collision(uint64_
     world.boxbrushes = co_await read_table<cboxbrush_t>(boxbrushes);
     if (!world.is_valid()) co_return std::nullopt;
     world.terrain = TriangleTree{ co_await read_terrain(engine) };
+    world.props = TriangleTree{ co_await read_static_props(engine, datacache) };
     co_return world;
 }

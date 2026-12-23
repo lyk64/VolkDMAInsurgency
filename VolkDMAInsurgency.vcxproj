@@ -54,6 +54,7 @@
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\sdk\brushentities.cpp" />
     <ClCompile Include="src\sdk\entitylist.cpp" />
+    <ClCompile Include="src\sdk\grenades.cpp" />
     <ClCompile Include="src\sdk\insplayer.cpp" />
     <ClCompile Include="src\sdk\model.cpp" />
     <ClCompile Include="src\sdk\scope.cpp" />
@@ -78,6 +79,7 @@
     <ClInclude Include="src\sdk\contents.hh" />
     <ClInclude Include="src\sdk\convar.hh" />
     <ClInclude Include="src\sdk\entitylist.hh" />
+    <ClInclude Include="src\sdk\grenades.hh" />
     <ClInclude Include="src\sdk\insplayer.hh" />
     <ClInclude Include="src\sdk\model.hh" />
     <ClInclude Include="src\sdk\scope.hh" />

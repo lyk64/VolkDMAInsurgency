@@ -2,11 +2,13 @@
 
 #include <algorithm>
 #include <cmath>
+#include <format>
 #include <utility>
 
 #include "VolkDMAOverlay/draw.hh"
 #include "VolkDMAOverlay/screen.hh"
 #include "sdk/bones.hh"
+#include "sdk/grenades.hh"
 #include "sdk/insplayer.hh"
 #include "sdk/scope.hh"
 #include "sdk/viewsetup.hh"
@@ -144,6 +146,16 @@ void draw::player_skeleton(ImDrawList* draw_list, const volk::math::Mat4x4f& vie
         draw_list->AddLine({ start->x, start->y }, { middle.x, middle.y }, color_of(from));
         draw_list->AddLine({ middle.x, middle.y }, { end->x, end->y }, color_of(to));
     }
+}
+
+void draw::grenade(ImDrawList* draw_list, const volk::math::Mat4x4f& view_matrix, const Grenade& grenade, float distance, ImU32 color) {
+    constexpr float radius = 3.0f;
+    constexpr float gap = 6.0f;
+
+    const auto position = volk::math::projection::world_to_screen(view_matrix, grenade.m_vecOrigin, volk::overlay::screen_size());
+    if (!position) return;
+    draw_list->AddCircleFilled({ position->x, position->y }, radius, color);
+    volk::overlay::draw::label(draw_list, { position->x, position->y - gap }, std::format("{} {:.0f}m", grenade.name, distance), color);
 }
 
 void draw::player_fov_arrow(ImDrawList* draw_list, const CViewSetup& view, const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player, ImU32 color) {

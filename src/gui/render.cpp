@@ -36,6 +36,9 @@ namespace {
         widgets::toggle("Weapon", esp.weapon);
         widgets::toggle("FOV arrows", esp.fov_arrows);
         widgets::toggle("Draw inside scopes", esp.scope);
+
+        ImGui::Separator();
+        widgets::toggle("Grenades", esp.grenades, { .color = &esp.grenade_color });
     }
 
     void render_mouse(volk::hid::Mouse& mouse, Config::Recoil& recoil) {
@@ -56,9 +59,9 @@ namespace {
         volk::overlay::widgets::toggle("Recoil control", recoil.enabled);
     }
 
-    float distance_in_meters(const C_INSPlayer& from, const C_INSPlayer& to) {
+    float distance_in_meters(const Vector& from, const Vector& to) {
         constexpr float meters_per_unit = 0.0254f;
-        return from.m_vecOrigin.distance(to.m_vecOrigin) * meters_per_unit;
+        return from.distance(to) * meters_per_unit;
     }
 
     void render_players(const Snapshot& snapshot) {
@@ -77,7 +80,7 @@ namespace {
         ImGui::SeparatorText("Players");
         for (const C_INSPlayer& player : snapshot.players) {
             const char* side = player.m_iTeamNum == local.m_iTeamNum ? "Friendly" : "Enemy";
-            ImGui::Text("%s: %s, %d health, %.0f m", side, player.name.c_str(), player.m_iHealth, distance_in_meters(local, player));
+            ImGui::Text("%s: %s, %d health, %.0f m", side, player.name.c_str(), player.m_iHealth, distance_in_meters(local.m_vecOrigin, player.m_vecOrigin));
         }
     }
 
@@ -161,7 +164,7 @@ namespace {
             if (!(teammate ? esp.teammates : esp.enemies)) continue;
 
             const PlayerColors colors = colors_for(teammate, esp);
-            const float distance = distance_in_meters(local, player);
+            const float distance = distance_in_meters(local.m_vecOrigin, player.m_vecOrigin);
             const auto bounds = draw::player_bounds(snapshot.view_matrix, player);
             const bool behind_lens = lens && bounds && in_lens(*lens, (bounds->min + bounds->max) * 0.5f);
             if (!behind_lens)
@@ -176,6 +179,16 @@ namespace {
                 }
             }
             if (esp.fov_arrows) draw::player_fov_arrow(draw_list, snapshot.view, snapshot.view_matrix, player, color_of(player, colors));
+        }
+    }
+
+    void draw_grenades(const Snapshot& snapshot, const Config::Esp& esp) {
+        if (!esp.grenades || !snapshot.local_player) return;
+
+        const ImU32 color = ImGui::ColorConvertFloat4ToU32(esp.grenade_color);
+        for (const Grenade& grenade : snapshot.grenades) {
+            const float distance = distance_in_meters(snapshot.local_player->m_vecOrigin, grenade.m_vecOrigin);
+            draw::grenade(ImGui::GetForegroundDrawList(), snapshot.view_matrix, grenade, distance, color);
         }
     }
 }
@@ -208,7 +221,10 @@ int render(const char* app_name, volk::hid::Mouse& mouse) {
         }
 
         recoil_control = config.recoil.enabled;
-        if (snapshot) draw_players(*snapshot, config.esp);
+        if (snapshot) {
+            draw_players(*snapshot, config.esp);
+            draw_grenades(*snapshot, config.esp);
+        }
     }
 
     return 0;

@@ -17,6 +17,7 @@
 #include "app/recoil.hh"
 #include "VolkHIDComms/hidcomms.hh"
 #include "sdk/brushentities.hh"
+#include "sdk/grenades.hh"
 #include "sdk/insplayer.hh"
 #include "sdk/scope.hh"
 #include "sdk/viewsetup.hh"
@@ -29,6 +30,7 @@ struct Snapshot {
     std::optional<ScopeView> scope;
     std::optional<C_INSPlayer> local_player;
     std::vector<C_INSPlayer> players;
+    std::vector<Grenade> grenades;
 };
 
 class Session {
@@ -44,7 +46,8 @@ private:
     [[nodiscard]] volk::dma::ValueTask<Snapshot> read_snapshot();
     [[nodiscard]] volk::dma::ValueTask<std::string> name_at(uint32_t address);
     [[nodiscard]] volk::dma::ValueTask<std::string> weapon_for(uint32_t handle);
-    [[nodiscard]] volk::dma::Task update_world();
+    [[nodiscard]] volk::dma::Task load_world();
+    [[nodiscard]] volk::dma::Task update_entities();
     [[nodiscard]] bool can_see(const Vector& eye, const Vector& target) const;
     [[nodiscard]] BoneSet visible_bones(const Vector& eye, const C_INSPlayer& player) const;
 
@@ -59,7 +62,9 @@ private:
     std::optional<WorldCollision> world;
     BrushEntities brush_entities;
     std::vector<VisibilityBlocker> visibility_blockers;
-    std::chrono::steady_clock::time_point next_world_update;
+    GrenadeTracker grenades;
+    std::chrono::steady_clock::time_point next_world_read;
+    std::chrono::steady_clock::time_point next_entity_update;
     volk::dma::IoContext io_context;
 };
 

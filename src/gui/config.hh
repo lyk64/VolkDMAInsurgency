@@ -28,6 +28,8 @@ struct Config {
         bool weapon{ true };
         bool fov_arrows{ true };
         bool scope{ true };
+        bool grenades{ true };
+        ImVec4 grenade_color{ 1.0f, 0.5f, 0.0f, 1.0f };
     } esp;
 
     struct Recoil {

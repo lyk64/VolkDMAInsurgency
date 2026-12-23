@@ -1,16 +1,18 @@
 #pragma once
 
 #include <cstdint>
+#include <span>
 #include <unordered_map>
 #include <vector>
 
 #include "VolkDMA/coroutine.hh"
 #include "core/math_aliases.hh"
+#include "entitylist.hh"
 #include "worldcollision.hh"
 
 class BrushEntities {
 public:
-    [[nodiscard]] volk::dma::Task update(uint64_t client);
+    [[nodiscard]] volk::dma::Task update(std::span<const CEntInfo> slots);
     [[nodiscard]] bool blocks(const WorldCollision& world, const Vector& from, const Vector& to) const;
 
 private:

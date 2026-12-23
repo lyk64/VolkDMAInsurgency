@@ -42,6 +42,9 @@
     <ClCompile Include="src\sdk\entitylist.cpp">
       <Filter>src\sdk</Filter>
     </ClCompile>
+    <ClCompile Include="src\sdk\grenades.cpp">
+      <Filter>src\sdk</Filter>
+    </ClCompile>
     <ClCompile Include="src\sdk\insplayer.cpp">
       <Filter>src\sdk</Filter>
     </ClCompile>
@@ -108,6 +111,9 @@
       <Filter>src\sdk</Filter>
     </ClInclude>
     <ClInclude Include="src\sdk\entitylist.hh">
+      <Filter>src\sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sdk\grenades.hh">
       <Filter>src\sdk</Filter>
     </ClInclude>
     <ClInclude Include="src\sdk\insplayer.hh">

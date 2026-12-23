@@ -5,6 +5,8 @@
 // insurgency.exe (32-bit), PatchVersion 2.4.2.4
 namespace Offsets {
     namespace Client {
+        inline constexpr uint32_t C_SmokeGrenade_vtable = 0x58BD44;
+        inline constexpr uint32_t C_GrenadeThrownBase_vtable = 0x58CD68;
         inline constexpr uint32_t g_PR = 0x6CD628;
         inline constexpr uint32_t s_EntityList = 0x6D73A0;
         inline constexpr uint32_t g_iModelBoneCounter = 0x6B7470;
@@ -120,6 +122,10 @@ namespace Offsets {
         inline constexpr uint32_t m_vecOrigin = 0x12C;
         inline constexpr uint32_t m_lifeState = 0x253;
         inline constexpr uint32_t m_rgflCoordinateFrame = 0x464;
+    }
+
+    namespace C_SmokeGrenade {
+        inline constexpr uint32_t m_flSmokeSpawnTime = 0xD38;
     }
 
     namespace C_BaseAnimating {

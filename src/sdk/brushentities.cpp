@@ -6,7 +6,6 @@
 #include <ranges>
 
 #include "core/offsets.hh"
-#include "entitylist.hh"
 
 namespace {
     constexpr size_t no_brush_model = 0;
@@ -30,9 +29,7 @@ bool BrushEntities::Entity::is_drawn() const noexcept {
     return is_placed && !(m_fEffects & EF_NODRAW);
 }
 
-volk::dma::Task BrushEntities::update(uint64_t client) {
-    constexpr size_t max_entities = 2048;
-
+volk::dma::Task BrushEntities::update(std::span<const CEntInfo> slots) {
     struct NewEntity {
         uint32_t address{};
         uint32_t handle{};
@@ -40,7 +37,6 @@ volk::dma::Task BrushEntities::update(uint64_t client) {
         std::array<char, 8> model_name{};
     };
 
-    const auto slots = co_await volk::dma::read_array<CEntInfo>(client + Offsets::Client::s_EntityList + Offsets::CBaseEntityList::m_EntPtrArray, max_entities);
     const auto handle_at = [&](size_t index) { return make_handle(static_cast<uint32_t>(index), slots[index].m_SerialNumber); };
 
     std::vector<NewEntity> new_entities;

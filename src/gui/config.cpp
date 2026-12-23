@@ -23,6 +23,8 @@ namespace {
         volk::config::Field{ "Weapon", &Config::Esp::weapon },
         volk::config::Field{ "FovArrows", &Config::Esp::fov_arrows },
         volk::config::Field{ "Scope", &Config::Esp::scope },
+        volk::config::Field{ "Grenades", &Config::Esp::grenades },
+        volk::config::Field{ "GrenadeColor", &Config::Esp::grenade_color },
     } };
 
     constexpr auto recoil_group = volk::config::Group{ "Recoil", &Config::recoil, std::tuple{

@@ -80,17 +80,23 @@ volk::dma::ValueTask<std::string> Session::weapon_for(uint32_t handle) {
     co_return name;
 }
 
-volk::dma::Task Session::update_world() {
+volk::dma::Task Session::load_world() {
     const auto now = std::chrono::steady_clock::now();
-    if (now < next_world_update) co_return;
-    next_world_update = now + std::chrono::seconds{ 1 };
+    if (world || now < next_world_read) co_return;
+    next_world_read = now + std::chrono::seconds{ 1 };
 
-    if (!world) {
-        world = co_await read_world_collision(engine, datacache);
-        if (!world) co_return;
-        logger.info("Loaded the map ({} brushes, {} terrain and {} prop triangles).", world->brushes.size(), world->terrain.size(), world->props.size());
-    }
-    co_await brush_entities.update(client);
+    world = co_await read_world_collision(engine, datacache);
+    if (world) logger.info("Loaded the map ({} brushes, {} terrain and {} prop triangles).", world->brushes.size(), world->terrain.size(), world->props.size());
+}
+
+volk::dma::Task Session::update_entities() {
+    const auto now = std::chrono::steady_clock::now();
+    if (now < next_entity_update) co_return;
+    next_entity_update = now + std::chrono::milliseconds{ 100 };
+
+    const auto slots = co_await read_entity_list(client);
+    co_await brush_entities.update(slots);
+    co_await grenades.update(client, slots);
     visibility_blockers = co_await read_visibility_blockers(client);
 }
 
@@ -131,13 +137,15 @@ volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
         world.reset();
         brush_entities = {};
         visibility_blockers.clear();
+        grenades = {};
         co_return Snapshot{};
     }
 
     const uint64_t first_player = client + Offsets::Client::s_EntityList + Offsets::CBaseEntityList::m_EntPtrArray + sizeof(CEntInfo);
     const auto slots = co_await volk::dma::read_array<CEntInfo>(first_player, static_cast<size_t>(max_clients));
 
-    co_await update_world();
+    co_await load_world();
+    co_await update_entities();
 
     uint32_t local_address{};
     std::vector<C_INSPlayer> connected;
@@ -179,17 +187,21 @@ volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
     const uint64_t view_render = client + Offsets::Client::g_ViewRender;
     CViewSetup view;
     CViewSetup current_view;
+    result.grenades = grenades.tracked();
     uint32_t bone_counter{};
     {
         volk::dma::Gather g;
         view.gather(g, view_render + Offsets::CViewRender::m_View);
         current_view.gather(g, view_render + Offsets::CViewRender::m_CurrentView);
         for (auto& player : result.players) player.gather_bones(g);
+        for (auto& grenade : result.grenades) grenade.gather(g);
         if (scope) scope->gather_bones(g);
         if (result.local_player) recoil.gather(g, local_address);
         g.read(client + Offsets::Client::g_iModelBoneCounter, &bone_counter);
         co_await g;
     }
+
+    std::erase_if(result.grenades, [](const Grenade& grenade) { return !grenade.is_live(); });
 
     const bool drawing_hud = current_view.m_flAspectRatio <= 0.0f;
     result.view = drawing_hud ? view : current_view;

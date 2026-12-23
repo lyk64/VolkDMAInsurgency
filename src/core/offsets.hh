@@ -6,6 +6,8 @@
 namespace Offsets {
     namespace Client {
         inline constexpr uint32_t C_SmokeGrenade_vtable = 0x58BD44;
+        inline constexpr uint32_t C_BaseDetonator_vtable = 0x58C270;
+        inline constexpr uint32_t C_GrenadeRemoteBase_vtable = 0x58C81C;
         inline constexpr uint32_t C_GrenadeThrownBase_vtable = 0x58CD68;
         inline constexpr uint32_t g_PR = 0x6CD628;
         inline constexpr uint32_t s_EntityList = 0x6D73A0;

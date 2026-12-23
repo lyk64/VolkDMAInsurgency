@@ -10,6 +10,8 @@ namespace {
     constexpr auto esp_group = volk::config::Group{ "Esp", &Config::esp, std::tuple{
         volk::config::Field{ "Enemies", &Config::Esp::enemies },
         volk::config::Field{ "EnemyColor", &Config::Esp::enemy_color },
+        volk::config::Field{ "Visibility", &Config::Esp::visibility },
+        volk::config::Field{ "VisibleColor", &Config::Esp::visible_color },
         volk::config::Field{ "Teammates", &Config::Esp::teammates },
         volk::config::Field{ "TeammateColor", &Config::Esp::teammate_color },
         volk::config::Field{ "Box", &Config::Esp::box },

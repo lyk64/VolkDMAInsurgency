@@ -1,6 +1,7 @@
 #pragma once
 
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -18,6 +19,7 @@
 #include "sdk/insplayer.hh"
 #include "sdk/scope.hh"
 #include "sdk/viewsetup.hh"
+#include "sdk/worldcollision.hh"
 
 struct Snapshot {
     CViewSetup view;
@@ -40,6 +42,7 @@ private:
     [[nodiscard]] volk::dma::ValueTask<Snapshot> read_snapshot();
     [[nodiscard]] volk::dma::ValueTask<std::string> name_at(uint32_t address);
     [[nodiscard]] volk::dma::ValueTask<std::string> weapon_for(uint32_t handle);
+    [[nodiscard]] volk::dma::Task load_world();
 
     uint64_t client;
     uint64_t engine;
@@ -48,6 +51,8 @@ private:
     std::optional<Scope> scope;
     std::unordered_map<uint32_t, std::string> names;
     std::unordered_map<uint32_t, std::string> weapons;
+    std::optional<WorldCollision> world;
+    std::chrono::steady_clock::time_point next_world_read;
     volk::dma::IoContext io_context;
 };
 

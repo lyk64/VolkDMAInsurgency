@@ -58,6 +58,7 @@
     <ClCompile Include="src\sdk\scope.cpp" />
     <ClCompile Include="src\sdk\viewsetup.cpp" />
     <ClCompile Include="src\sdk\weapon.cpp" />
+    <ClCompile Include="src\sdk\worldcollision.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\app\recoil.hh" />
@@ -75,6 +76,7 @@
     <ClInclude Include="src\sdk\scope.hh" />
     <ClInclude Include="src\sdk\viewsetup.hh" />
     <ClInclude Include="src\sdk\weapon.hh" />
+    <ClInclude Include="src\sdk\worldcollision.hh" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

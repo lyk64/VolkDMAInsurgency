@@ -47,6 +47,7 @@ struct C_INSPlayer {
     std::array<matrix3x4_t, body_bone_count> body_bones;
     std::string name;
     std::string weapon;
+    bool visible{};
 
     void gather(volk::dma::Gather& g);
     void gather_bones(volk::dma::Gather& g);

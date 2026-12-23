@@ -17,6 +17,17 @@ namespace Offsets {
 
     namespace Engine {
         inline constexpr uint32_t ClientState = 0x3C2BD0;
+        inline constexpr uint32_t g_BSPData = 0x6625E8;
+    }
+
+    namespace CCollisionBSPData {
+        inline constexpr uint32_t map_brushsides = 0x64;
+        inline constexpr uint32_t map_boxbrushes = 0x6C;
+        inline constexpr uint32_t map_planes = 0x74;
+        inline constexpr uint32_t map_nodes = 0x7C;
+        inline constexpr uint32_t map_leafs = 0x84;
+        inline constexpr uint32_t map_leafbrushes = 0x94;
+        inline constexpr uint32_t map_brushes = 0xA4;
     }
 
     namespace ConVar {

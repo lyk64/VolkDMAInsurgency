@@ -54,6 +54,9 @@
     <ClCompile Include="src\sdk\weapon.cpp">
       <Filter>src\sdk</Filter>
     </ClCompile>
+    <ClCompile Include="src\sdk\worldcollision.cpp">
+      <Filter>src\sdk</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\app\recoil.hh">
@@ -99,6 +102,9 @@
       <Filter>src\sdk</Filter>
     </ClInclude>
     <ClInclude Include="src\sdk\weapon.hh">
+      <Filter>src\sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sdk\worldcollision.hh">
       <Filter>src\sdk</Filter>
     </ClInclude>
   </ItemGroup>

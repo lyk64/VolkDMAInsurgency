@@ -18,6 +18,7 @@ namespace {
         using namespace volk::overlay;
 
         widgets::toggle("Enemies", esp.enemies, { .color = &esp.enemy_color });
+        widgets::toggle("Visible enemies", esp.visibility, { .color = &esp.visible_color });
         widgets::toggle("Teammates", esp.teammates, { .color = &esp.teammate_color });
 
         ImGui::Separator();
@@ -133,6 +134,11 @@ namespace {
         if (esp.skeleton) draw::player_skeleton(draw_list, view_matrix, player, color);
     }
 
+    [[nodiscard]] const ImVec4& color_for(const C_INSPlayer& player, bool teammate, const Config::Esp& esp) {
+        if (teammate) return esp.teammate_color;
+        return esp.visibility && player.visible ? esp.visible_color : esp.enemy_color;
+    }
+
     void draw_players(const Snapshot& snapshot, const Config::Esp& esp) {
         if (!snapshot.local_player) return;
 
@@ -143,7 +149,7 @@ namespace {
             const bool teammate = player.m_iTeamNum == local.m_iTeamNum;
             if (!(teammate ? esp.teammates : esp.enemies)) continue;
 
-            const ImU32 color = ImGui::ColorConvertFloat4ToU32(teammate ? esp.teammate_color : esp.enemy_color);
+            const ImU32 color = ImGui::ColorConvertFloat4ToU32(color_for(player, teammate, esp));
             const float distance = distance_in_meters(local, player);
             const auto bounds = draw::player_bounds(snapshot.view_matrix, player);
             const bool behind_lens = lens && bounds && in_lens(*lens, (bounds->min + bounds->max) * 0.5f);

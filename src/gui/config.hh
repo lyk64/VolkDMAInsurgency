@@ -15,6 +15,8 @@ struct Config {
     struct Esp {
         bool enemies{ true };
         ImVec4 enemy_color{ 1.0f, 0.0f, 0.0f, 1.0f };
+        bool visibility{ true };
+        ImVec4 visible_color{ 1.0f, 1.0f, 0.0f, 1.0f };
         bool teammates{ true };
         ImVec4 teammate_color{ 0.0f, 1.0f, 0.0f, 1.0f };
         bool box{ true };

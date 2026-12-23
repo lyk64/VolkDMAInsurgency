@@ -7,6 +7,7 @@
 
 #include "VolkDMA/coroutine.hh"
 #include "core/math_aliases.hh"
+#include "triangletree.hh"
 
 struct cplane_t {
     Vector normal;
@@ -69,6 +70,7 @@ struct WorldCollision {
     std::vector<cbrush_t> brushes;
     std::vector<cbrushside_t> brushsides;
     std::vector<cboxbrush_t> boxbrushes;
+    TriangleTree terrain;
 
     [[nodiscard]] bool is_valid() const;
     [[nodiscard]] bool blocks(const Vector& from, const Vector& to) const;

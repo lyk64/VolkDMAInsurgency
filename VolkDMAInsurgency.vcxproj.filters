@@ -48,6 +48,12 @@
     <ClCompile Include="src\sdk\scope.cpp">
       <Filter>src\sdk</Filter>
     </ClCompile>
+    <ClCompile Include="src\sdk\terrain.cpp">
+      <Filter>src\sdk</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sdk\triangletree.cpp">
+      <Filter>src\sdk</Filter>
+    </ClCompile>
     <ClCompile Include="src\sdk\viewsetup.cpp">
       <Filter>src\sdk</Filter>
     </ClCompile>
@@ -83,6 +89,9 @@
     <ClInclude Include="src\sdk\clientstate.hh">
       <Filter>src\sdk</Filter>
     </ClInclude>
+    <ClInclude Include="src\sdk\contents.hh">
+      <Filter>src\sdk</Filter>
+    </ClInclude>
     <ClInclude Include="src\sdk\convar.hh">
       <Filter>src\sdk</Filter>
     </ClInclude>
@@ -96,6 +105,12 @@
       <Filter>src\sdk</Filter>
     </ClInclude>
     <ClInclude Include="src\sdk\scope.hh">
+      <Filter>src\sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sdk\terrain.hh">
+      <Filter>src\sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sdk\triangletree.hh">
       <Filter>src\sdk</Filter>
     </ClInclude>
     <ClInclude Include="src\sdk\viewsetup.hh">

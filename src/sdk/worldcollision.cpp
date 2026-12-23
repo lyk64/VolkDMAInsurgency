@@ -4,12 +4,11 @@
 #include <ranges>
 #include <span>
 
+#include "contents.hh"
 #include "core/offsets.hh"
+#include "terrain.hh"
 
 namespace {
-    constexpr uint32_t contents_solid = 0x1;
-    constexpr uint32_t contents_opaque = 0x80;
-
     struct Table {
         int32_t count{};
         uint32_t address{};
@@ -70,7 +69,7 @@ namespace {
         }
 
         [[nodiscard]] bool brush_blocks(const cbrush_t& brush) const {
-            if (!(brush.contents & (contents_solid | contents_opaque))) return false;
+            if (!blocks_sight(brush.contents)) return false;
             if (brush.numsides == cbrush_t::box) return box_blocks(world.boxbrushes[brush.firstbrushside], from, to);
 
             Interval inside;
@@ -116,7 +115,7 @@ bool WorldCollision::is_valid() const {
 }
 
 bool WorldCollision::blocks(const Vector& from, const Vector& to) const {
-    return Tracer{ *this, from, to }.blocked(0, from, to);
+    return Tracer{ *this, from, to }.blocked(0, from, to) || terrain.blocks(from, to);
 }
 
 volk::dma::ValueTask<std::optional<WorldCollision>> read_world_collision(uint64_t engine) {
@@ -143,5 +142,6 @@ volk::dma::ValueTask<std::optional<WorldCollision>> read_world_collision(uint64_
     world.brushsides = co_await read_table<cbrushside_t>(brushsides);
     world.boxbrushes = co_await read_table<cboxbrush_t>(boxbrushes);
     if (!world.is_valid()) co_return std::nullopt;
+    world.terrain = TriangleTree{ co_await read_terrain(engine) };
     co_return world;
 }

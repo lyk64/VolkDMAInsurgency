@@ -18,6 +18,8 @@ namespace Offsets {
     namespace Engine {
         inline constexpr uint32_t ClientState = 0x3C2BD0;
         inline constexpr uint32_t g_BSPData = 0x6625E8;
+        inline constexpr uint32_t g_DispCollTreeCount = 0x664890;
+        inline constexpr uint32_t g_pDispCollTrees = 0x664894;
     }
 
     namespace CCollisionBSPData {

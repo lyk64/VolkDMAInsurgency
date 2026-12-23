@@ -91,7 +91,7 @@ volk::dma::Task Session::load_world() {
 
     next_world_read = now + std::chrono::seconds{ 1 };
     world = co_await read_world_collision(engine);
-    if (world) logger.info("Loaded the map's walls ({} brushes).", world->brushes.size());
+    if (world) logger.info("Loaded the map ({} brushes, {} terrain triangles).", world->brushes.size(), world->terrain.size());
 }
 
 volk::dma::ValueTask<Snapshot> Session::read_snapshot() {

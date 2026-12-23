@@ -56,6 +56,8 @@
     <ClCompile Include="src\sdk\insplayer.cpp" />
     <ClCompile Include="src\sdk\model.cpp" />
     <ClCompile Include="src\sdk\scope.cpp" />
+    <ClCompile Include="src\sdk\terrain.cpp" />
+    <ClCompile Include="src\sdk\triangletree.cpp" />
     <ClCompile Include="src\sdk\viewsetup.cpp" />
     <ClCompile Include="src\sdk\weapon.cpp" />
     <ClCompile Include="src\sdk\worldcollision.cpp" />
@@ -69,11 +71,14 @@
     <ClInclude Include="src\gui\draw.hh" />
     <ClInclude Include="src\sdk\bones.hh" />
     <ClInclude Include="src\sdk\clientstate.hh" />
+    <ClInclude Include="src\sdk\contents.hh" />
     <ClInclude Include="src\sdk\convar.hh" />
     <ClInclude Include="src\sdk\entitylist.hh" />
     <ClInclude Include="src\sdk\insplayer.hh" />
     <ClInclude Include="src\sdk\model.hh" />
     <ClInclude Include="src\sdk\scope.hh" />
+    <ClInclude Include="src\sdk\terrain.hh" />
+    <ClInclude Include="src\sdk\triangletree.hh" />
     <ClInclude Include="src\sdk\viewsetup.hh" />
     <ClInclude Include="src\sdk\weapon.hh" />
     <ClInclude Include="src\sdk\worldcollision.hh" />

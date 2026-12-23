@@ -52,6 +52,7 @@
     <ClCompile Include="src\gui\draw.cpp" />
     <ClCompile Include="src\gui\render.cpp" />
     <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\sdk\brushentities.cpp" />
     <ClCompile Include="src\sdk\entitylist.cpp" />
     <ClCompile Include="src\sdk\insplayer.cpp" />
     <ClCompile Include="src\sdk\model.cpp" />
@@ -71,6 +72,7 @@
     <ClInclude Include="src\gui\config.hh" />
     <ClInclude Include="src\gui\draw.hh" />
     <ClInclude Include="src\sdk\bones.hh" />
+    <ClInclude Include="src\sdk\brushentities.hh" />
     <ClInclude Include="src\sdk\clientstate.hh" />
     <ClInclude Include="src\sdk\contents.hh" />
     <ClInclude Include="src\sdk\convar.hh" />

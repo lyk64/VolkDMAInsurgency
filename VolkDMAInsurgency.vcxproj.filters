@@ -36,6 +36,9 @@
     <ClCompile Include="src\main.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\sdk\brushentities.cpp">
+      <Filter>src\sdk</Filter>
+    </ClCompile>
     <ClCompile Include="src\sdk\entitylist.cpp">
       <Filter>src\sdk</Filter>
     </ClCompile>
@@ -87,6 +90,9 @@
       <Filter>src\gui</Filter>
     </ClInclude>
     <ClInclude Include="src\sdk\bones.hh">
+      <Filter>src\sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sdk\brushentities.hh">
       <Filter>src\sdk</Filter>
     </ClInclude>
     <ClInclude Include="src\sdk\clientstate.hh">

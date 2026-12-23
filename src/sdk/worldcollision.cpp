@@ -33,11 +33,11 @@ namespace {
 
     [[nodiscard]] float distance_to(const cplane_t& plane, const Vector& point) noexcept { return plane.normal.dot(point) - plane.dist; }
 
-    [[nodiscard]] bool box_blocks(const cboxbrush_t& box, const Vector& from, const Vector& to) {
+    [[nodiscard]] bool box_blocks(const Vector& mins, const Vector& maxs, const Vector& from, const Vector& to) {
         Interval inside;
         for (size_t axis = 0; axis < 3; ++axis) {
-            if (!inside.clip(from[axis] - box.maxs[axis], to[axis] - box.maxs[axis])) return false;
-            if (!inside.clip(box.mins[axis] - from[axis], box.mins[axis] - to[axis])) return false;
+            if (!inside.clip(from[axis] - maxs[axis], to[axis] - maxs[axis])) return false;
+            if (!inside.clip(mins[axis] - from[axis], mins[axis] - to[axis])) return false;
         }
         return true;
     }
@@ -71,7 +71,10 @@ namespace {
 
         [[nodiscard]] bool brush_blocks(const cbrush_t& brush) const {
             if (!blocks_sight(brush.contents)) return false;
-            if (brush.numsides == cbrush_t::box) return box_blocks(world.boxbrushes[brush.firstbrushside], from, to);
+            if (brush.numsides == cbrush_t::box) {
+                const cboxbrush_t& box = world.boxbrushes[brush.firstbrushside];
+                return box_blocks(box.mins, box.maxs, from, to);
+            }
 
             Interval inside;
             return std::ranges::all_of(std::span{ world.brushsides }.subspan(brush.firstbrushside, brush.numsides), [&](const cbrushside_t& side) {
@@ -98,13 +101,15 @@ bool WorldCollision::is_valid() const {
         const uint32_t offset = address - planes_address;
         return offset % sizeof(cplane_t) == 0 && offset / sizeof(cplane_t) < planes.size();
     };
+    const auto exists = [&](int32_t index) {
+        return index < 0 ? static_cast<size_t>(-1 - index) < leafs.size() : static_cast<size_t>(index) < nodes.size();
+    };
     const auto has_node = [&](int64_t parent) {
-        return [&, parent](int32_t child) {
-            return child < 0 ? static_cast<size_t>(-1 - child) < leafs.size() : child > parent && static_cast<size_t>(child) < nodes.size();
-        };
+        return [&, parent](int32_t child) { return exists(child) && (child < 0 || child > parent); };
     };
 
-    return !nodes.empty() &&
+    return !nodes.empty() && !surfaces.empty() &&
+           std::ranges::all_of(models, exists, &cmodel_t::headnode) &&
            std::ranges::all_of(std::views::enumerate(nodes), [&](const auto& entry) {
                const auto& [index, node] = entry;
                return has_plane(node.plane) && std::ranges::all_of(node.children, has_node(index));
@@ -119,9 +124,28 @@ bool WorldCollision::blocks(const Vector& from, const Vector& to) const {
     return Tracer{ *this, from, to }.blocked(0, from, to) || terrain.blocks(from, to) || props.blocks(from, to);
 }
 
+bool WorldCollision::model_blocks(size_t index, const Vector& from, const Vector& to) const {
+    if (index >= models.size()) return false;
+    const cmodel_t& model = models[index];
+    return box_blocks(model.mins, model.maxs, from, to) && Tracer{ *this, from, to }.blocked(model.headnode, from, to);
+}
+
+void WorldCollision::ignore_undrawn_brushes() {
+    constexpr uint16_t undrawn = SURF_SKY | SURF_NODRAW | SURF_HINT | SURF_SKIP;
+    const auto flags_of = [&](uint16_t surface) { return surface < surfaces.size() ? surfaces[surface].flags : undrawn; };
+    const auto is_trigger = [&](uint16_t surface) { return (flags_of(surface) & SURF_TRIGGER) != 0; };
+    const auto is_drawn = [&](uint16_t surface) { return (flags_of(surface) & undrawn) == 0; };
+    const auto is_visible = [&](auto&& sides) { return std::ranges::none_of(sides, is_trigger) && std::ranges::any_of(sides, is_drawn); };
+
+    for (cbrush_t& brush : brushes) {
+        const bool visible = brush.numsides == cbrush_t::box ? is_visible(boxbrushes[brush.firstbrushside].surfaceIndex) : is_visible(std::span{ brushsides }.subspan(brush.firstbrushside, brush.numsides) | std::views::transform(&cbrushside_t::surfaceIndex));
+        if (!visible) brush.contents = 0;
+    }
+}
+
 volk::dma::ValueTask<std::optional<WorldCollision>> read_world_collision(uint64_t engine, uint64_t datacache) {
     const uint64_t data = engine + Offsets::Engine::g_BSPData;
-    Table brushsides, boxbrushes, planes, nodes, leafs, leafbrushes, brushes;
+    Table brushsides, boxbrushes, planes, nodes, leafs, leafbrushes, models, brushes, surfaces;
     {
         volk::dma::Gather g;
         g.read(data + Offsets::CCollisionBSPData::map_brushsides, &brushsides);
@@ -131,6 +155,9 @@ volk::dma::ValueTask<std::optional<WorldCollision>> read_world_collision(uint64_
         g.read(data + Offsets::CCollisionBSPData::map_leafs, &leafs);
         g.read(data + Offsets::CCollisionBSPData::map_leafbrushes, &leafbrushes);
         g.read(data + Offsets::CCollisionBSPData::map_brushes, &brushes);
+        g.read(data + Offsets::CCollisionBSPData::map_cmodels, &models);
+        g.read(data + Offsets::CCollisionBSPData::numtextures, &surfaces.count);
+        g.read(data + Offsets::CCollisionBSPData::map_surfaces, &surfaces.address);
         co_await g;
     }
 
@@ -142,7 +169,11 @@ volk::dma::ValueTask<std::optional<WorldCollision>> read_world_collision(uint64_
     world.brushes = co_await read_table<cbrush_t>(brushes);
     world.brushsides = co_await read_table<cbrushside_t>(brushsides);
     world.boxbrushes = co_await read_table<cboxbrush_t>(boxbrushes);
+    world.models = co_await read_table<cmodel_t>(models);
+    world.surfaces = co_await read_table<csurface_t>(surfaces);
     if (!world.is_valid()) co_return std::nullopt;
+
+    world.ignore_undrawn_brushes();
     world.terrain = TriangleTree{ co_await read_terrain(engine) };
     world.props = TriangleTree{ co_await read_static_props(engine, datacache) };
     co_return world;

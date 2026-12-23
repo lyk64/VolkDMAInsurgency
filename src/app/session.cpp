@@ -27,10 +27,13 @@ namespace {
         Publication& operator=(const Publication&) = delete;
     };
 
-    [[nodiscard]] bool can_see(const WorldCollision& world, const Vector& eye, const C_INSPlayer& player) {
+    [[nodiscard]] bool can_see(const WorldCollision& world, const BrushEntities& brush_entities, const Vector& eye, const C_INSPlayer& player) {
         using enum Bones;
         constexpr std::array targets = { Head, Spine2, Pelvis, L_UpperArm, R_UpperArm, L_Hand, R_Hand, L_Calf, R_Calf, L_Foot, R_Foot };
-        return player.has_current_bones() && std::ranges::any_of(targets, [&](Bones bone) { return !world.blocks(eye, player.bone_position(bone)); });
+        return player.has_current_bones() && std::ranges::any_of(targets, [&](Bones bone) {
+                   const Vector target = player.bone_position(bone);
+                   return !world.blocks(eye, target) && !brush_entities.blocks(world, eye, target);
+               });
     }
 }
 
@@ -86,13 +89,17 @@ volk::dma::ValueTask<std::string> Session::weapon_for(uint32_t handle) {
     co_return name;
 }
 
-volk::dma::Task Session::load_world() {
+volk::dma::Task Session::update_world() {
     const auto now = std::chrono::steady_clock::now();
-    if (world || now < next_world_read) co_return;
+    if (now < next_world_update) co_return;
+    next_world_update = now + std::chrono::seconds{ 1 };
 
-    next_world_read = now + std::chrono::seconds{ 1 };
-    world = co_await read_world_collision(engine, datacache);
-    if (world) logger.info("Loaded the map ({} brushes, {} terrain and {} prop triangles).", world->brushes.size(), world->terrain.size(), world->props.size());
+    if (!world) {
+        world = co_await read_world_collision(engine, datacache);
+        if (!world) co_return;
+        logger.info("Loaded the map ({} brushes, {} terrain and {} prop triangles).", world->brushes.size(), world->terrain.size(), world->props.size());
+    }
+    co_await brush_entities.update(client);
 }
 
 volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
@@ -117,13 +124,14 @@ volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
         names.clear();
         weapons.clear();
         world.reset();
+        brush_entities = {};
         co_return Snapshot{};
     }
 
     const uint64_t first_player = client + Offsets::Client::s_EntityList + Offsets::CBaseEntityList::m_EntPtrArray + sizeof(CEntInfo);
     const auto slots = co_await volk::dma::read_array<CEntInfo>(first_player, static_cast<size_t>(max_clients));
 
-    co_await load_world();
+    co_await update_world();
 
     uint32_t local_address{};
     std::vector<C_INSPlayer> connected;
@@ -185,7 +193,7 @@ volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
     }
     if (result.local_player) recoil.update(*result.local_player, result.view, scope, mouse);
     if (world) {
-        for (auto& player : result.players) player.visible = can_see(*world, result.view.origin, player);
+        for (auto& player : result.players) player.visible = can_see(*world, brush_entities, result.view.origin, player);
     }
     result.view_matrix = result.view.world_to_screen_matrix();
     if (scope && result.view.fov > 0.0f && result.view.fovViewmodel > 0.0f) result.scope = scope->view_from(result.view);

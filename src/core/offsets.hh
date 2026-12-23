@@ -62,7 +62,10 @@ namespace Offsets {
         inline constexpr uint32_t map_nodes = 0x7C;
         inline constexpr uint32_t map_leafs = 0x84;
         inline constexpr uint32_t map_leafbrushes = 0x94;
+        inline constexpr uint32_t map_cmodels = 0x9C;
         inline constexpr uint32_t map_brushes = 0xA4;
+        inline constexpr uint32_t numtextures = 0x210;
+        inline constexpr uint32_t map_surfaces = 0x218;
     }
 
     namespace ConVar {
@@ -104,11 +107,13 @@ namespace Offsets {
     namespace C_BaseEntity {
         inline constexpr uint32_t m_pModel = 0x64;
         inline constexpr uint32_t m_bDormant = 0xE1;
+        inline constexpr uint32_t m_fEffects = 0xE4;
         inline constexpr uint32_t m_iTeamNum = 0xE8;
         inline constexpr uint32_t m_iHealth = 0xF4;
         inline constexpr uint32_t m_vecViewOffset = 0xFC;
         inline constexpr uint32_t m_vecOrigin = 0x12C;
         inline constexpr uint32_t m_lifeState = 0x253;
+        inline constexpr uint32_t m_rgflCoordinateFrame = 0x464;
     }
 
     namespace C_BaseAnimating {

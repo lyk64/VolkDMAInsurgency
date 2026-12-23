@@ -61,6 +61,22 @@ struct cboxbrush_t {
 };
 static_assert(sizeof(cboxbrush_t) == 0x30);
 
+struct cmodel_t {
+    Vector mins;
+    Vector maxs;
+    Vector origin;
+    int32_t headnode{};
+    std::array<uint32_t, 4> vcollisionData{};
+};
+static_assert(sizeof(cmodel_t) == 0x38);
+
+struct csurface_t {
+    uint32_t name{};
+    uint16_t surfaceProps{};
+    uint16_t flags{};
+};
+static_assert(sizeof(csurface_t) == 0x8);
+
 struct WorldCollision {
     uint32_t planes_address{};
     std::vector<cplane_t> planes;
@@ -70,11 +86,15 @@ struct WorldCollision {
     std::vector<cbrush_t> brushes;
     std::vector<cbrushside_t> brushsides;
     std::vector<cboxbrush_t> boxbrushes;
+    std::vector<cmodel_t> models;
+    std::vector<csurface_t> surfaces;
     TriangleTree terrain;
     TriangleTree props;
 
     [[nodiscard]] bool is_valid() const;
     [[nodiscard]] bool blocks(const Vector& from, const Vector& to) const;
+    [[nodiscard]] bool model_blocks(size_t index, const Vector& from, const Vector& to) const;
+    void ignore_undrawn_brushes();
 };
 
 [[nodiscard]] volk::dma::ValueTask<std::optional<WorldCollision>> read_world_collision(uint64_t engine, uint64_t datacache);

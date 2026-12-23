@@ -20,6 +20,7 @@
 #include "sdk/insplayer.hh"
 #include "sdk/scope.hh"
 #include "sdk/viewsetup.hh"
+#include "sdk/visibilityblockers.hh"
 #include "sdk/worldcollision.hh"
 
 struct Snapshot {
@@ -44,6 +45,7 @@ private:
     [[nodiscard]] volk::dma::ValueTask<std::string> name_at(uint32_t address);
     [[nodiscard]] volk::dma::ValueTask<std::string> weapon_for(uint32_t handle);
     [[nodiscard]] volk::dma::Task update_world();
+    [[nodiscard]] bool can_see(const Vector& eye, const C_INSPlayer& player) const;
 
     uint64_t client;
     uint64_t engine;
@@ -55,6 +57,7 @@ private:
     std::unordered_map<uint32_t, std::string> weapons;
     std::optional<WorldCollision> world;
     BrushEntities brush_entities;
+    std::vector<VisibilityBlocker> visibility_blockers;
     std::chrono::steady_clock::time_point next_world_update;
     volk::dma::IoContext io_context;
 };

@@ -26,15 +26,6 @@ namespace {
         Publication(const Publication&) = delete;
         Publication& operator=(const Publication&) = delete;
     };
-
-    [[nodiscard]] bool can_see(const WorldCollision& world, const BrushEntities& brush_entities, const Vector& eye, const C_INSPlayer& player) {
-        using enum Bones;
-        constexpr std::array targets = { Head, Spine2, Pelvis, L_UpperArm, R_UpperArm, L_Hand, R_Hand, L_Calf, R_Calf, L_Foot, R_Foot };
-        return player.has_current_bones() && std::ranges::any_of(targets, [&](Bones bone) {
-                   const Vector target = player.bone_position(bone);
-                   return !world.blocks(eye, target) && !brush_entities.blocks(world, eye, target);
-               });
-    }
 }
 
 void run_session(const volk::dma::Process& process, std::stop_token st, volk::hid::Mouse& mouse) {
@@ -100,6 +91,19 @@ volk::dma::Task Session::update_world() {
         logger.info("Loaded the map ({} brushes, {} terrain and {} prop triangles).", world->brushes.size(), world->terrain.size(), world->props.size());
     }
     co_await brush_entities.update(client);
+    visibility_blockers = co_await read_visibility_blockers(client);
+}
+
+bool Session::can_see(const Vector& eye, const C_INSPlayer& player) const {
+    using enum Bones;
+    constexpr std::array targets = { Head, Spine2, Pelvis, L_UpperArm, R_UpperArm, L_Hand, R_Hand, L_Calf, R_Calf, L_Foot, R_Foot };
+    if (!world || !player.has_current_bones()) return false;
+
+    return std::ranges::any_of(targets, [&](Bones bone) {
+        const Vector target = player.bone_position(bone);
+        const bool is_hidden = std::ranges::any_of(visibility_blockers, [&](const VisibilityBlocker& blocker) { return blocker.blocks(eye, target); });
+        return !is_hidden && !world->blocks(eye, target) && !brush_entities.blocks(*world, eye, target);
+    });
 }
 
 volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
@@ -125,6 +129,7 @@ volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
         weapons.clear();
         world.reset();
         brush_entities = {};
+        visibility_blockers.clear();
         co_return Snapshot{};
     }
 
@@ -192,9 +197,7 @@ volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
         result.view.angles = view.angles;
     }
     if (result.local_player) recoil.update(*result.local_player, result.view, scope, mouse);
-    if (world) {
-        for (auto& player : result.players) player.visible = can_see(*world, brush_entities, result.view.origin, player);
-    }
+    for (auto& player : result.players) player.visible = can_see(result.view.origin, player);
     result.view_matrix = result.view.world_to_screen_matrix();
     if (scope && result.view.fov > 0.0f && result.view.fovViewmodel > 0.0f) result.scope = scope->view_from(result.view);
     co_return result;

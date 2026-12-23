@@ -10,6 +10,7 @@ namespace Offsets {
         inline constexpr uint32_t g_iModelBoneCounter = 0x6B7470;
         inline constexpr uint32_t gHUD = 0x70CD70;
         inline constexpr uint32_t sensitivity = 0x7128A0;
+        inline constexpr uint32_t g_VisibilityBlockers = 0x7253D0;
         inline constexpr uint32_t g_ViewRender = 0x7355A8;
         inline constexpr uint32_t cl_zoom_sensitivity = 0x748268;
         inline constexpr uint32_t cl_zoom_sensitivity_scope = 0x7482C0;
@@ -25,6 +26,11 @@ namespace Offsets {
 
     namespace DataCache {
         inline constexpr uint32_t g_MDLCache = 0x43CF0;
+    }
+
+    namespace CVisibilityBlockers {
+        inline constexpr uint32_t m_Blockers = 0x18;
+        inline constexpr uint32_t m_Blockers_count = 0x24;
     }
 
     namespace CStaticPropMgr {

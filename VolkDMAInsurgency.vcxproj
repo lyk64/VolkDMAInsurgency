@@ -61,6 +61,7 @@
     <ClCompile Include="src\sdk\terrain.cpp" />
     <ClCompile Include="src\sdk\triangletree.cpp" />
     <ClCompile Include="src\sdk\viewsetup.cpp" />
+    <ClCompile Include="src\sdk\visibilityblockers.cpp" />
     <ClCompile Include="src\sdk\weapon.cpp" />
     <ClCompile Include="src\sdk\worldcollision.cpp" />
   </ItemGroup>
@@ -84,6 +85,7 @@
     <ClInclude Include="src\sdk\terrain.hh" />
     <ClInclude Include="src\sdk\triangletree.hh" />
     <ClInclude Include="src\sdk\viewsetup.hh" />
+    <ClInclude Include="src\sdk\visibilityblockers.hh" />
     <ClInclude Include="src\sdk\weapon.hh" />
     <ClInclude Include="src\sdk\worldcollision.hh" />
   </ItemGroup>

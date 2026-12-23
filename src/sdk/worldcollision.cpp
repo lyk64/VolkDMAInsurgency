@@ -131,7 +131,7 @@ bool WorldCollision::model_blocks(size_t index, const Vector& from, const Vector
 }
 
 void WorldCollision::ignore_undrawn_brushes() {
-    constexpr uint16_t undrawn = SURF_SKY | SURF_NODRAW | SURF_HINT | SURF_SKIP;
+    constexpr uint16_t undrawn = SURF_NODRAW | SURF_HINT | SURF_SKIP;
     const auto flags_of = [&](uint16_t surface) { return surface < surfaces.size() ? surfaces[surface].flags : undrawn; };
     const auto is_trigger = [&](uint16_t surface) { return (flags_of(surface) & SURF_TRIGGER) != 0; };
     const auto is_drawn = [&](uint16_t surface) { return (flags_of(surface) & undrawn) == 0; };

@@ -107,7 +107,7 @@ void draw::player_health_bar_3d(ImDrawList* draw_list, const volk::math::project
     fill(std::clamp(player.health_fraction(), 0.0f, 1.0f), health_bar_color);
 }
 
-void draw::player_skeleton(ImDrawList* draw_list, const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player, ImU32 color) {
+void draw::player_skeleton(ImDrawList* draw_list, const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player, ImU32 hidden_color, ImU32 visible_color) {
     static constexpr auto bone_connections = std::to_array<std::pair<Bones, Bones>>({
         { Bones::Pelvis, Bones::Spine },
         { Bones::Spine, Bones::Spine1 },
@@ -133,11 +133,16 @@ void draw::player_skeleton(ImDrawList* draw_list, const volk::math::Mat4x4f& vie
 
     if (!player.has_current_bones()) return;
 
+    const auto color_of = [&](Bones bone) { return player.is_visible(bone) ? visible_color : hidden_color; };
     const auto screen = volk::overlay::screen_size();
     for (const auto& [from, to] : bone_connections) {
         const auto start = volk::math::projection::world_to_screen(view_matrix, player.bone_position(from), screen);
         const auto end = volk::math::projection::world_to_screen(view_matrix, player.bone_position(to), screen);
-        if (start && end) draw_list->AddLine({ start->x, start->y }, { end->x, end->y }, color);
+        if (!start || !end) continue;
+
+        const auto middle = (*start + *end) * 0.5f;
+        draw_list->AddLine({ start->x, start->y }, { middle.x, middle.y }, color_of(from));
+        draw_list->AddLine({ middle.x, middle.y }, { end->x, end->y }, color_of(to));
     }
 }
 

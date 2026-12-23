@@ -112,7 +112,23 @@ namespace {
         volk::overlay::draw::label(draw_list, anchor, player.weapon, color, volk::overlay::draw::Side::Below);
     }
 
-    void draw_player(ImDrawList* draw_list, const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player, const std::optional<Bounds2D>& bounds, float distance, const Config::Esp& esp, ImU32 color) {
+    struct PlayerColors {
+        ImU32 hidden{};
+        ImU32 visible{};
+    };
+
+    [[nodiscard]] PlayerColors colors_for(bool teammate, const Config::Esp& esp) {
+        const ImU32 hidden = ImGui::ColorConvertFloat4ToU32(teammate ? esp.teammate_color : esp.enemy_color);
+        const bool shows_visibility = !teammate && esp.visibility;
+        return { .hidden = hidden, .visible = shows_visibility ? ImGui::ColorConvertFloat4ToU32(esp.visible_color) : hidden };
+    }
+
+    [[nodiscard]] ImU32 color_of(const C_INSPlayer& player, const PlayerColors& colors) {
+        return player.is_visible() ? colors.visible : colors.hidden;
+    }
+
+    void draw_player(ImDrawList* draw_list, const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player, const std::optional<Bounds2D>& bounds, float distance, const Config::Esp& esp, const PlayerColors& colors) {
+        const ImU32 color = color_of(player, colors);
         if (esp.box && esp.box_style == BoxStyle::Box3D) {
             if (const auto corners = draw::player_corners(view_matrix, player)) {
                 Bounds2D bottom_face;
@@ -131,12 +147,7 @@ namespace {
             draw_labels(draw_list, *bounds, player, distance, esp, color);
             if (esp.weapon) draw_weapon(draw_list, *bounds, player, color);
         }
-        if (esp.skeleton) draw::player_skeleton(draw_list, view_matrix, player, color);
-    }
-
-    [[nodiscard]] const ImVec4& color_for(const C_INSPlayer& player, bool teammate, const Config::Esp& esp) {
-        if (teammate) return esp.teammate_color;
-        return esp.visibility && player.visible ? esp.visible_color : esp.enemy_color;
+        if (esp.skeleton) draw::player_skeleton(draw_list, view_matrix, player, colors.hidden, colors.visible);
     }
 
     void draw_players(const Snapshot& snapshot, const Config::Esp& esp) {
@@ -149,22 +160,22 @@ namespace {
             const bool teammate = player.m_iTeamNum == local.m_iTeamNum;
             if (!(teammate ? esp.teammates : esp.enemies)) continue;
 
-            const ImU32 color = ImGui::ColorConvertFloat4ToU32(color_for(player, teammate, esp));
+            const PlayerColors colors = colors_for(teammate, esp);
             const float distance = distance_in_meters(local, player);
             const auto bounds = draw::player_bounds(snapshot.view_matrix, player);
             const bool behind_lens = lens && bounds && in_lens(*lens, (bounds->min + bounds->max) * 0.5f);
             if (!behind_lens)
-                draw_player(draw_list, snapshot.view_matrix, player, bounds, distance, esp, color);
+                draw_player(draw_list, snapshot.view_matrix, player, bounds, distance, esp, colors);
 
             if (lens) {
                 const auto zoomed = draw::player_bounds(snapshot.scope->view_matrix, player);
                 if (zoomed && touches_lens(*lens, *zoomed)) {
                     draw_list->PushClipRect({ lens->min.x, lens->min.y }, { lens->max.x, lens->max.y }, true);
-                    draw_player(draw_list, snapshot.scope->view_matrix, player, zoomed, distance, esp, color);
+                    draw_player(draw_list, snapshot.scope->view_matrix, player, zoomed, distance, esp, colors);
                     draw_list->PopClipRect();
                 }
             }
-            if (esp.fov_arrows) draw::player_fov_arrow(draw_list, snapshot.view, snapshot.view_matrix, player, color);
+            if (esp.fov_arrows) draw::player_fov_arrow(draw_list, snapshot.view, snapshot.view_matrix, player, color_of(player, colors));
         }
     }
 }

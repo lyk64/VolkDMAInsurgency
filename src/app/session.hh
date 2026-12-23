@@ -45,7 +45,8 @@ private:
     [[nodiscard]] volk::dma::ValueTask<std::string> name_at(uint32_t address);
     [[nodiscard]] volk::dma::ValueTask<std::string> weapon_for(uint32_t handle);
     [[nodiscard]] volk::dma::Task update_world();
-    [[nodiscard]] bool can_see(const Vector& eye, const C_INSPlayer& player) const;
+    [[nodiscard]] bool can_see(const Vector& eye, const Vector& target) const;
+    [[nodiscard]] BoneSet visible_bones(const Vector& eye, const C_INSPlayer& player) const;
 
     uint64_t client;
     uint64_t engine;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <bitset>
 #include <cstdint>
 #include <string>
 #include <utility>
@@ -28,6 +29,8 @@ enum class ObserverMode : int32_t {
     Roaming = 6,
 };
 
+using BoneSet = std::bitset<body_bone_count>;
+
 struct C_INSPlayer {
     uint32_t address{};
     uint32_t handle{};
@@ -47,7 +50,7 @@ struct C_INSPlayer {
     std::array<matrix3x4_t, body_bone_count> body_bones;
     std::string name;
     std::string weapon;
-    bool visible{};
+    BoneSet visible_bones;
 
     void gather(volk::dma::Gather& g);
     void gather_bones(volk::dma::Gather& g);
@@ -58,5 +61,7 @@ struct C_INSPlayer {
     [[nodiscard]] bool is_watching(const C_INSPlayer& other) const noexcept { return m_iObserverMode != ObserverMode::None && m_iObserverMode != ObserverMode::Roaming && m_hObserverTarget == other.handle; }
     [[nodiscard]] float health_fraction() const noexcept { return static_cast<float>(m_iHealth) / static_cast<float>(m_iMaxHealth); }
     [[nodiscard]] bool has_current_bones() const noexcept;
+    [[nodiscard]] bool is_visible() const noexcept { return visible_bones.any(); }
+    [[nodiscard]] bool is_visible(Bones bone) const noexcept { return visible_bones[std::to_underlying(bone)]; }
     [[nodiscard]] Vector bone_position(Bones bone) const noexcept { return body_bones[std::to_underlying(bone)].origin(); }
 };

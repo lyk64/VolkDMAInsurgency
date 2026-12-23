@@ -94,16 +94,17 @@ volk::dma::Task Session::update_world() {
     visibility_blockers = co_await read_visibility_blockers(client);
 }
 
-bool Session::can_see(const Vector& eye, const C_INSPlayer& player) const {
-    using enum Bones;
-    constexpr std::array targets = { Head, Spine2, Pelvis, L_UpperArm, R_UpperArm, L_Hand, R_Hand, L_Calf, R_Calf, L_Foot, R_Foot };
-    if (!world || !player.has_current_bones()) return false;
+bool Session::can_see(const Vector& eye, const Vector& target) const {
+    const bool is_hidden = std::ranges::any_of(visibility_blockers, [&](const VisibilityBlocker& blocker) { return blocker.blocks(eye, target); });
+    return !is_hidden && !world->blocks(eye, target) && !brush_entities.blocks(*world, eye, target);
+}
 
-    return std::ranges::any_of(targets, [&](Bones bone) {
-        const Vector target = player.bone_position(bone);
-        const bool is_hidden = std::ranges::any_of(visibility_blockers, [&](const VisibilityBlocker& blocker) { return blocker.blocks(eye, target); });
-        return !is_hidden && !world->blocks(eye, target) && !brush_entities.blocks(*world, eye, target);
-    });
+BoneSet Session::visible_bones(const Vector& eye, const C_INSPlayer& player) const {
+    BoneSet result;
+    if (!world || !player.has_current_bones()) return result;
+
+    for (size_t bone = std::to_underlying(Bones::Pelvis); bone < body_bone_count; ++bone) result[bone] = can_see(eye, player.body_bones[bone].origin());
+    return result;
 }
 
 volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
@@ -197,7 +198,10 @@ volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
         result.view.angles = view.angles;
     }
     if (result.local_player) recoil.update(*result.local_player, result.view, scope, mouse);
-    for (auto& player : result.players) player.visible = can_see(result.view.origin, player);
+    for (auto& player : result.players) {
+        const bool is_enemy = result.local_player && player.m_iTeamNum != result.local_player->m_iTeamNum;
+        if (is_enemy) player.visible_bones = visible_bones(result.view.origin, player);
+    }
     result.view_matrix = result.view.world_to_screen_matrix();
     if (scope && result.view.fov > 0.0f && result.view.fovViewmodel > 0.0f) result.scope = scope->view_from(result.view);
     co_return result;

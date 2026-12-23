@@ -1,6 +1,7 @@
 #include "app/recoil.hh"
 #include "app/session.hh"
 #include "VolkHIDComms/hidcomms.hh"
+#include "config.hh"
 #include "draw.hh"
 #include <algorithm>
 #include <optional>
@@ -9,20 +10,31 @@
 #include "VolkDMAOverlay/draw.hh"
 #include "VolkDMAOverlay/menu.hh"
 #include "VolkDMAOverlay/overlay.hh"
+#include "VolkDMAOverlay/widgets.hh"
 
 namespace {
-    enum class BoxStyle {
-        Box2D,
-        Box3D,
-    };
+    void render_esp(Config::Esp& esp) {
+        using namespace volk::overlay;
 
-    void render_box_style(BoxStyle& style) {
-        if (ImGui::RadioButton("2D box", style == BoxStyle::Box2D)) style = BoxStyle::Box2D;
+        widgets::toggle("Enemies", esp.enemies, { .color = &esp.enemy_color });
+        widgets::toggle("Teammates", esp.teammates, { .color = &esp.teammate_color });
+
+        ImGui::Separator();
+        widgets::toggle("Box", esp.box);
+        ImGui::BeginDisabled(!esp.box);
         ImGui::SameLine();
-        if (ImGui::RadioButton("3D box", style == BoxStyle::Box3D)) style = BoxStyle::Box3D;
+        widgets::radio("2D", esp.box_style, BoxStyle::Box2D);
+        ImGui::SameLine();
+        widgets::radio("3D", esp.box_style, BoxStyle::Box3D);
+        ImGui::EndDisabled();
+        widgets::toggle("Skeleton", esp.skeleton);
+        widgets::toggle("Health bar", esp.health_bar);
+        widgets::toggle("Distance", esp.distance);
+        widgets::toggle("FOV arrows", esp.fov_arrows);
+        widgets::toggle("Draw inside scopes", esp.scope);
     }
 
-    void render_mouse(volk::hid::Mouse& mouse) {
+    void render_mouse(volk::hid::Mouse& mouse, Config::Recoil& recoil) {
         if (mouse.is_connecting()) {
             ImGui::TextUnformatted("Mouse: connecting...");
         }
@@ -37,8 +49,7 @@ namespace {
             if (ImGui::Button("Test")) mouse.move(100, 0);
         }
 
-        bool enabled = recoil_control;
-        if (ImGui::Checkbox("Recoil control", &enabled)) recoil_control = enabled;
+        volk::overlay::widgets::toggle("Recoil control", recoil.enabled);
     }
 
     float distance_in_meters(const C_INSPlayer& from, const C_INSPlayer& to) {
@@ -81,75 +92,83 @@ namespace {
         return in_lens(lens, { std::clamp(center.x, bounds.min.x, bounds.max.x), std::clamp(center.y, bounds.min.y, bounds.max.y) });
     }
 
-    void draw_player(ImDrawList* draw_list, const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player, const std::optional<Bounds2D>& bounds, float distance, BoxStyle box_style, ImU32 color) {
-        if (box_style == BoxStyle::Box3D) {
+    void draw_player(ImDrawList* draw_list, const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player, const std::optional<Bounds2D>& bounds, float distance, const Config::Esp& esp, ImU32 color) {
+        if (esp.box && esp.box_style == BoxStyle::Box3D) {
             if (const auto corners = draw::player_corners(view_matrix, player)) {
                 Bounds2D top_face;
                 for (const auto& corner : *corners | std::views::drop(4)) top_face.expand(corner);
                 volk::overlay::draw::box_3d(draw_list, *corners, color);
-                draw::player_health_bar_3d(draw_list, *corners, player);
-                draw::player_distance(draw_list, top_face, distance, color);
+                if (esp.health_bar) draw::player_health_bar_3d(draw_list, *corners, player);
+                if (esp.distance) draw::player_distance(draw_list, top_face, distance, color);
             }
         }
         else if (bounds) {
-            volk::overlay::draw::box(draw_list, *bounds, color);
-            draw::player_health_bar(draw_list, *bounds, player);
-            draw::player_distance(draw_list, *bounds, distance, color);
+            if (esp.box) volk::overlay::draw::box(draw_list, *bounds, color);
+            if (esp.health_bar) draw::player_health_bar(draw_list, *bounds, player);
+            if (esp.distance) draw::player_distance(draw_list, *bounds, distance, color);
         }
-        draw::player_skeleton(draw_list, view_matrix, player, color);
+        if (esp.skeleton) draw::player_skeleton(draw_list, view_matrix, player, color);
     }
 
-    void draw_players(const Snapshot& snapshot, BoxStyle box_style) {
+    void draw_players(const Snapshot& snapshot, const Config::Esp& esp) {
         if (!snapshot.local_player) return;
 
         const C_INSPlayer& local = *snapshot.local_player;
         ImDrawList* draw_list = ImGui::GetForegroundDrawList();
-        const auto lens = snapshot.scope ? draw::lens_bounds(snapshot.view_matrix, *snapshot.scope) : std::nullopt;
+        const auto lens = esp.scope && snapshot.scope ? draw::lens_bounds(snapshot.view_matrix, *snapshot.scope) : std::nullopt;
         for (const C_INSPlayer& player : snapshot.players) {
-            const bool friendly = player.m_iTeamNum == local.m_iTeamNum;
-            const ImU32 color = friendly ? IM_COL32(0, 255, 0, 255) : IM_COL32(255, 0, 0, 255);
+            const bool teammate = player.m_iTeamNum == local.m_iTeamNum;
+            if (!(teammate ? esp.teammates : esp.enemies)) continue;
+
+            const ImU32 color = ImGui::ColorConvertFloat4ToU32(teammate ? esp.teammate_color : esp.enemy_color);
             const float distance = distance_in_meters(local, player);
             const auto bounds = draw::player_bounds(snapshot.view_matrix, player);
             const bool behind_lens = lens && bounds && in_lens(*lens, (bounds->min + bounds->max) * 0.5f);
             if (!behind_lens)
-                draw_player(draw_list, snapshot.view_matrix, player, bounds, distance, box_style, color);
+                draw_player(draw_list, snapshot.view_matrix, player, bounds, distance, esp, color);
 
             if (lens) {
                 const auto zoomed = draw::player_bounds(snapshot.scope->view_matrix, player);
                 if (zoomed && touches_lens(*lens, *zoomed)) {
                     draw_list->PushClipRect({ lens->min.x, lens->min.y }, { lens->max.x, lens->max.y }, true);
-                    draw_player(draw_list, snapshot.scope->view_matrix, player, zoomed, distance, box_style, color);
+                    draw_player(draw_list, snapshot.scope->view_matrix, player, zoomed, distance, esp, color);
                     draw_list->PopClipRect();
                 }
             }
-            draw::player_fov_arrow(draw_list, snapshot.view, snapshot.view_matrix, player, color);
+            if (esp.fov_arrows) draw::player_fov_arrow(draw_list, snapshot.view, snapshot.view_matrix, player, color);
         }
     }
 }
 
 int render(const char* app_name, volk::hid::Mouse& mouse) {
+    Config config;
     volk::overlay::Overlay overlay;
     if (!overlay.init(app_name))
         return 1;
 
+    register_config(overlay, config);
+
     volk::overlay::Menu menu{ app_name };
-    BoxStyle box_style{};
 
     while (auto frame = overlay.next_frame()) {
         const auto session = current_session.load();
         const auto snapshot = session ? session->snapshot.load() : nullptr;
 
         if (auto window = menu.begin()) {
-            render_box_style(box_style);
-            render_mouse(mouse);
-            if (snapshot)
-                render_players(*snapshot);
-            else
-                ImGui::TextUnformatted("Waiting for Insurgency...");
+            if (auto bar = window.tabs()) {
+                if (auto tab = bar.tab("ESP")) render_esp(config.esp);
+                if (auto tab = bar.tab("Mouse")) render_mouse(mouse, config.recoil);
+                if (auto tab = bar.tab("Players")) {
+                    if (snapshot)
+                        render_players(*snapshot);
+                    else
+                        ImGui::TextUnformatted("Waiting for Insurgency...");
+                }
+            }
         }
 
-        if (snapshot)
-            draw_players(*snapshot, box_style);
+        recoil_control = config.recoil.enabled;
+        if (snapshot) draw_players(*snapshot, config.esp);
     }
 
     return 0;

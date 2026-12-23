@@ -48,6 +48,7 @@
   <ItemGroup>
     <ClCompile Include="src\app\recoil.cpp" />
     <ClCompile Include="src\app\session.cpp" />
+    <ClCompile Include="src\gui\config.cpp" />
     <ClCompile Include="src\gui\draw.cpp" />
     <ClCompile Include="src\gui\render.cpp" />
     <ClCompile Include="src\main.cpp" />
@@ -61,6 +62,7 @@
     <ClInclude Include="src\app\session.hh" />
     <ClInclude Include="src\core\math_aliases.hh" />
     <ClInclude Include="src\core\offsets.hh" />
+    <ClInclude Include="src\gui\config.hh" />
     <ClInclude Include="src\gui\draw.hh" />
     <ClInclude Include="src\sdk\bones.hh" />
     <ClInclude Include="src\sdk\clientstate.hh" />

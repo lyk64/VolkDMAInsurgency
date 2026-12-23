@@ -1,5 +1,6 @@
 #include "session.hh"
 
+#include <array>
 #include <chrono>
 #include <ranges>
 #include <thread>
@@ -56,6 +57,17 @@ volk::dma::Task Session::update_snapshot() {
     snapshot.store(std::make_shared<const Snapshot>(co_await read_snapshot()));
 }
 
+volk::dma::ValueTask<std::string> Session::name_at(uint32_t address) {
+    if (!address) co_return std::string{};
+    if (const auto known = names.find(address); known != names.end()) co_return known->second;
+
+    auto text = co_await volk::dma::read<std::array<char, 32>>(address);
+    text.back() = 0;
+    std::string name{ text.data() };
+    if (!name.empty()) names[address] = name;
+    co_return name;
+}
+
 volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
     constexpr int32_t max_players = 49;
 
@@ -65,14 +77,19 @@ volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
     SignonState signon_state{};
     int32_t player_slot{};
     int32_t max_clients{};
+    uint32_t player_resource{};
     {
         volk::dma::Gather g;
         g.read(client_state + Offsets::CClientState::m_nSignonState, &signon_state);
         g.read(client_state + Offsets::CClientState::m_nPlayerSlot, &player_slot);
         g.read(client_state + Offsets::CClientState::m_nMaxClients, &max_clients);
+        g.read(client + Offsets::Client::g_PR, &player_resource);
         co_await g;
     }
-    if (signon_state != SignonState::Full || max_clients < 1 || max_clients > max_players) co_return Snapshot{};
+    if (signon_state != SignonState::Full || max_clients < 1 || max_clients > max_players) {
+        names.clear();
+        co_return Snapshot{};
+    }
 
     const uint64_t first_player = client + Offsets::Client::s_EntityList + Offsets::CBaseEntityList::m_EntPtrArray + sizeof(CEntInfo);
     const auto slots = co_await volk::dma::read_array<CEntInfo>(first_player, static_cast<size_t>(max_clients));
@@ -85,9 +102,11 @@ volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
         connected.push_back({ .address = info.m_pEntity, .handle = make_handle(static_cast<uint32_t>(slot + 1), info.m_SerialNumber) });
     }
 
+    std::array<uint32_t, max_players + 1> name_addresses{};
     {
         volk::dma::Gather g;
         for (auto& player : connected) player.gather(g);
+        if (player_resource) g.read(player_resource + Offsets::C_PlayerResource::m_szName, &name_addresses);
         co_await g;
     }
 
@@ -101,6 +120,10 @@ volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
 
     if (result.local_player)
         std::erase_if(result.players, [&](const C_INSPlayer& player) { return result.local_player->is_watching(player); });
+
+    for (auto& player : result.players) {
+        player.name = co_await name_at(name_addresses[handle_index(player.handle)]);
+    }
 
     if (!result.local_player || !result.local_player->is_alive() || !result.local_player->is_aiming())
         scope.reset();

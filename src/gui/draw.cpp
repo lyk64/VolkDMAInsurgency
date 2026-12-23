@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <format>
 #include <utility>
 
 #include "VolkDMAOverlay/draw.hh"
@@ -106,13 +105,6 @@ void draw::player_health_bar_3d(ImDrawList* draw_list, const volk::math::project
     };
     fill(1.0f, health_bar_background);
     fill(std::clamp(player.health_fraction(), 0.0f, 1.0f), health_bar_color);
-}
-
-void draw::player_distance(ImDrawList* draw_list, const volk::math::geometry::Bounds2D<float>& bounds, float meters, ImU32 color) {
-    constexpr float gap = 4.0f;
-
-    const float center_x = (bounds.min.x + bounds.max.x) * 0.5f;
-    volk::overlay::draw::label(draw_list, { center_x, bounds.min.y - gap }, std::format("{:.0f}m", meters), color);
 }
 
 void draw::player_skeleton(ImDrawList* draw_list, const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player, ImU32 color) {

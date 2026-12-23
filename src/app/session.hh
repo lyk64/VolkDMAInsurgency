@@ -5,6 +5,8 @@
 #include <memory>
 #include <optional>
 #include <stop_token>
+#include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "VolkDMA/coroutine.hh"
@@ -36,12 +38,14 @@ public:
 private:
     [[nodiscard]] volk::dma::Task update_snapshot();
     [[nodiscard]] volk::dma::ValueTask<Snapshot> read_snapshot();
+    [[nodiscard]] volk::dma::ValueTask<std::string> name_at(uint32_t address);
 
     uint64_t client;
     uint64_t engine;
     volk::hid::Mouse& mouse;
     Recoil recoil;
     std::optional<Scope> scope;
+    std::unordered_map<uint32_t, std::string> names;
     volk::dma::IoContext io_context;
 };
 

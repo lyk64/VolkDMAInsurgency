@@ -21,6 +21,7 @@ struct Config {
         BoxStyle box_style{ BoxStyle::Box2D };
         bool skeleton{ true };
         bool health_bar{ true };
+        bool name{ true };
         bool distance{ true };
         bool fov_arrows{ true };
         bool scope{ true };

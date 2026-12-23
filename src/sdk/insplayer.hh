@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <string>
 #include <utility>
 
 #include "VolkDMA/coroutine.hh"
@@ -42,6 +43,7 @@ struct C_INSPlayer {
     LifeState m_lifeState{};
     uint32_t m_pBones{};
     std::array<matrix3x4_t, body_bone_count> body_bones;
+    std::string name;
 
     void gather(volk::dma::Gather& g);
     void gather_bones(volk::dma::Gather& g);

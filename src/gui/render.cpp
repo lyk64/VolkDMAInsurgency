@@ -4,6 +4,7 @@
 #include "config.hh"
 #include "draw.hh"
 #include <algorithm>
+#include <format>
 #include <optional>
 #include <ranges>
 #include <imgui.h>
@@ -29,6 +30,7 @@ namespace {
         ImGui::EndDisabled();
         widgets::toggle("Skeleton", esp.skeleton);
         widgets::toggle("Health bar", esp.health_bar);
+        widgets::toggle("Name", esp.name);
         widgets::toggle("Distance", esp.distance);
         widgets::toggle("FOV arrows", esp.fov_arrows);
         widgets::toggle("Draw inside scopes", esp.scope);
@@ -73,7 +75,7 @@ namespace {
         ImGui::SeparatorText("Players");
         for (const C_INSPlayer& player : snapshot.players) {
             const char* side = player.m_iTeamNum == local.m_iTeamNum ? "Friendly" : "Enemy";
-            ImGui::Text("%s, %d health, %.0f m", side, player.m_iHealth, distance_in_meters(local, player));
+            ImGui::Text("%s: %s, %d health, %.0f m", side, player.name.c_str(), player.m_iHealth, distance_in_meters(local, player));
         }
     }
 
@@ -92,6 +94,14 @@ namespace {
         return in_lens(lens, { std::clamp(center.x, bounds.min.x, bounds.max.x), std::clamp(center.y, bounds.min.y, bounds.max.y) });
     }
 
+    void draw_labels(ImDrawList* draw_list, const Bounds2D& bounds, const C_INSPlayer& player, float distance, const Config::Esp& esp, ImU32 color) {
+        constexpr float gap = 4.0f;
+
+        ImVec2 anchor{ (bounds.min.x + bounds.max.x) * 0.5f, bounds.min.y - gap };
+        if (esp.distance) anchor.y = volk::overlay::draw::label(draw_list, anchor, std::format("{:.0f}m", distance), color);
+        if (esp.name && !player.name.empty()) volk::overlay::draw::label(draw_list, anchor, player.name, color);
+    }
+
     void draw_player(ImDrawList* draw_list, const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player, const std::optional<Bounds2D>& bounds, float distance, const Config::Esp& esp, ImU32 color) {
         if (esp.box && esp.box_style == BoxStyle::Box3D) {
             if (const auto corners = draw::player_corners(view_matrix, player)) {
@@ -99,13 +109,13 @@ namespace {
                 for (const auto& corner : *corners | std::views::drop(4)) top_face.expand(corner);
                 volk::overlay::draw::box_3d(draw_list, *corners, color);
                 if (esp.health_bar) draw::player_health_bar_3d(draw_list, *corners, player);
-                if (esp.distance) draw::player_distance(draw_list, top_face, distance, color);
+                draw_labels(draw_list, top_face, player, distance, esp, color);
             }
         }
         else if (bounds) {
             if (esp.box) volk::overlay::draw::box(draw_list, *bounds, color);
             if (esp.health_bar) draw::player_health_bar(draw_list, *bounds, player);
-            if (esp.distance) draw::player_distance(draw_list, *bounds, distance, color);
+            draw_labels(draw_list, *bounds, player, distance, esp, color);
         }
         if (esp.skeleton) draw::player_skeleton(draw_list, view_matrix, player, color);
     }

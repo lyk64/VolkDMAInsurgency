@@ -5,6 +5,7 @@
 // insurgency.exe (32-bit), PatchVersion 2.4.2.4
 namespace Offsets {
     namespace Client {
+        inline constexpr uint32_t g_PR = 0x6CD628;
         inline constexpr uint32_t s_EntityList = 0x6D73A0;
         inline constexpr uint32_t g_iModelBoneCounter = 0x6B7470;
         inline constexpr uint32_t gHUD = 0x70CD70;
@@ -78,6 +79,10 @@ namespace Offsets {
         inline constexpr uint32_t m_iDefaultFOV = 0x1A40;
         inline constexpr uint32_t m_iObserverMode = 0x1A74;
         inline constexpr uint32_t m_hObserverTarget = 0x1A78;
+    }
+
+    namespace C_PlayerResource {
+        inline constexpr uint32_t m_szName = 0x9B8;
     }
 
     namespace C_INSViewModel {

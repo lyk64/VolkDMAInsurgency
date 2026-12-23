@@ -16,6 +16,7 @@ namespace {
         volk::config::Field{ "BoxStyle", &Config::Esp::box_style },
         volk::config::Field{ "Skeleton", &Config::Esp::skeleton },
         volk::config::Field{ "HealthBar", &Config::Esp::health_bar },
+        volk::config::Field{ "Name", &Config::Esp::name },
         volk::config::Field{ "Distance", &Config::Esp::distance },
         volk::config::Field{ "FovArrows", &Config::Esp::fov_arrows },
         volk::config::Field{ "Scope", &Config::Esp::scope },

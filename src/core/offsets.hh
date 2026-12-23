@@ -91,9 +91,14 @@ namespace Offsets {
     }
 
     namespace C_INSWeapon {
+        inline constexpr uint32_t m_WeaponDefinition = 0xDB0;
         inline constexpr uint32_t fov_wpn_scope = 0x1E1C;
         inline constexpr uint32_t optic_upgrade = 0x2068;
         inline constexpr uint32_t m_upgradeSlots = 0x4BB8;
+    }
+
+    namespace weaponDefinition_t {
+        inline constexpr uint32_t print_name = 0x34;
     }
 
     namespace WeaponUpgrade {

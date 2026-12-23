@@ -10,6 +10,7 @@ void C_INSPlayer::gather(volk::dma::Gather& g) {
     g.read(address + Offsets::C_INSPlayer::m_iPlayerFlags, &m_iPlayerFlags);
     g.read(address + Offsets::C_BasePlayer::m_iObserverMode, &m_iObserverMode);
     g.read(address + Offsets::C_BasePlayer::m_hObserverTarget, &m_hObserverTarget);
+    g.read(address + Offsets::C_BaseCombatCharacter::m_hActiveWeapon, &m_hActiveWeapon);
     g.read(address + Offsets::C_BaseEntity::m_vecViewOffset, &m_vecViewOffset);
     g.read(address + Offsets::C_BaseEntity::m_vecOrigin, &m_vecOrigin);
     g.read(address + Offsets::C_BaseEntity::m_lifeState, &m_lifeState);

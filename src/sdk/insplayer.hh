@@ -8,6 +8,7 @@
 #include "VolkDMA/coroutine.hh"
 #include "bones.hh"
 #include "core/math_aliases.hh"
+#include "entitylist.hh"
 
 enum class LifeState : uint8_t {
     Alive = 0,
@@ -38,12 +39,14 @@ struct C_INSPlayer {
     uint32_t m_iPlayerFlags{};
     ObserverMode m_iObserverMode{};
     uint32_t m_hObserverTarget{};
+    uint32_t m_hActiveWeapon{ invalid_handle };
     Vector m_vecViewOffset;
     Vector m_vecOrigin;
     LifeState m_lifeState{};
     uint32_t m_pBones{};
     std::array<matrix3x4_t, body_bone_count> body_bones;
     std::string name;
+    std::string weapon;
 
     void gather(volk::dma::Gather& g);
     void gather_bones(volk::dma::Gather& g);

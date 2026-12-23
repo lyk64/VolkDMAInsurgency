@@ -12,6 +12,7 @@
 #include "sdk/clientstate.hh"
 #include "sdk/entitylist.hh"
 #include "sdk/viewsetup.hh"
+#include "sdk/weapon.hh"
 
 static constexpr volk::log::Logger logger{ "insurgency.session" };
 
@@ -68,6 +69,15 @@ volk::dma::ValueTask<std::string> Session::name_at(uint32_t address) {
     co_return name;
 }
 
+volk::dma::ValueTask<std::string> Session::weapon_for(uint32_t handle) {
+    if (handle == invalid_handle) co_return std::string{};
+    if (const auto known = weapons.find(handle); known != weapons.end()) co_return known->second;
+
+    const std::string name = co_await read_weapon_name(client, handle);
+    if (!name.empty()) weapons[handle] = name;
+    co_return name;
+}
+
 volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
     constexpr int32_t max_players = 49;
 
@@ -88,6 +98,7 @@ volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
     }
     if (signon_state != SignonState::Full || max_clients < 1 || max_clients > max_players) {
         names.clear();
+        weapons.clear();
         co_return Snapshot{};
     }
 
@@ -123,6 +134,7 @@ volk::dma::ValueTask<Snapshot> Session::read_snapshot() {
 
     for (auto& player : result.players) {
         player.name = co_await name_at(name_addresses[handle_index(player.handle)]);
+        player.weapon = co_await weapon_for(player.m_hActiveWeapon);
     }
 
     if (!result.local_player || !result.local_player->is_alive() || !result.local_player->is_aiming())

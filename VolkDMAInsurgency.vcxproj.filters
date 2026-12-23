@@ -36,6 +36,9 @@
     <ClCompile Include="src\main.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\sdk\entitylist.cpp">
+      <Filter>src\sdk</Filter>
+    </ClCompile>
     <ClCompile Include="src\sdk\insplayer.cpp">
       <Filter>src\sdk</Filter>
     </ClCompile>
@@ -46,6 +49,9 @@
       <Filter>src\sdk</Filter>
     </ClCompile>
     <ClCompile Include="src\sdk\viewsetup.cpp">
+      <Filter>src\sdk</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sdk\weapon.cpp">
       <Filter>src\sdk</Filter>
     </ClCompile>
   </ItemGroup>
@@ -90,6 +96,9 @@
       <Filter>src\sdk</Filter>
     </ClInclude>
     <ClInclude Include="src\sdk\viewsetup.hh">
+      <Filter>src\sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sdk\weapon.hh">
       <Filter>src\sdk</Filter>
     </ClInclude>
   </ItemGroup>

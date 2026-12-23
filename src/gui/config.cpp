@@ -18,6 +18,7 @@ namespace {
         volk::config::Field{ "HealthBar", &Config::Esp::health_bar },
         volk::config::Field{ "Name", &Config::Esp::name },
         volk::config::Field{ "Distance", &Config::Esp::distance },
+        volk::config::Field{ "Weapon", &Config::Esp::weapon },
         volk::config::Field{ "FovArrows", &Config::Esp::fov_arrows },
         volk::config::Field{ "Scope", &Config::Esp::scope },
     } };

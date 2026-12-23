@@ -32,6 +32,7 @@ namespace {
         widgets::toggle("Health bar", esp.health_bar);
         widgets::toggle("Name", esp.name);
         widgets::toggle("Distance", esp.distance);
+        widgets::toggle("Weapon", esp.weapon);
         widgets::toggle("FOV arrows", esp.fov_arrows);
         widgets::toggle("Draw inside scopes", esp.scope);
     }
@@ -102,20 +103,32 @@ namespace {
         if (esp.name && !player.name.empty()) volk::overlay::draw::label(draw_list, anchor, player.name, color);
     }
 
+    void draw_weapon(ImDrawList* draw_list, const Bounds2D& bounds, const C_INSPlayer& player, ImU32 color) {
+        constexpr float gap = 4.0f;
+
+        if (player.weapon.empty()) return;
+        const ImVec2 anchor{ (bounds.min.x + bounds.max.x) * 0.5f, bounds.max.y + gap };
+        volk::overlay::draw::label(draw_list, anchor, player.weapon, color, volk::overlay::draw::Side::Below);
+    }
+
     void draw_player(ImDrawList* draw_list, const volk::math::Mat4x4f& view_matrix, const C_INSPlayer& player, const std::optional<Bounds2D>& bounds, float distance, const Config::Esp& esp, ImU32 color) {
         if (esp.box && esp.box_style == BoxStyle::Box3D) {
             if (const auto corners = draw::player_corners(view_matrix, player)) {
+                Bounds2D bottom_face;
+                for (const auto& corner : *corners | std::views::take(4)) bottom_face.expand(corner);
                 Bounds2D top_face;
                 for (const auto& corner : *corners | std::views::drop(4)) top_face.expand(corner);
                 volk::overlay::draw::box_3d(draw_list, *corners, color);
                 if (esp.health_bar) draw::player_health_bar_3d(draw_list, *corners, player);
                 draw_labels(draw_list, top_face, player, distance, esp, color);
+                if (esp.weapon) draw_weapon(draw_list, bottom_face, player, color);
             }
         }
         else if (bounds) {
             if (esp.box) volk::overlay::draw::box(draw_list, *bounds, color);
             if (esp.health_bar) draw::player_health_bar(draw_list, *bounds, player);
             draw_labels(draw_list, *bounds, player, distance, esp, color);
+            if (esp.weapon) draw_weapon(draw_list, *bounds, player, color);
         }
         if (esp.skeleton) draw::player_skeleton(draw_list, view_matrix, player, color);
     }

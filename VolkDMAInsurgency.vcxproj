@@ -52,10 +52,12 @@
     <ClCompile Include="src\gui\draw.cpp" />
     <ClCompile Include="src\gui\render.cpp" />
     <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\sdk\entitylist.cpp" />
     <ClCompile Include="src\sdk\insplayer.cpp" />
     <ClCompile Include="src\sdk\model.cpp" />
     <ClCompile Include="src\sdk\scope.cpp" />
     <ClCompile Include="src\sdk\viewsetup.cpp" />
+    <ClCompile Include="src\sdk\weapon.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\app\recoil.hh" />
@@ -72,6 +74,7 @@
     <ClInclude Include="src\sdk\model.hh" />
     <ClInclude Include="src\sdk\scope.hh" />
     <ClInclude Include="src\sdk\viewsetup.hh" />
+    <ClInclude Include="src\sdk\weapon.hh" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -39,6 +39,7 @@ private:
     [[nodiscard]] volk::dma::Task update_snapshot();
     [[nodiscard]] volk::dma::ValueTask<Snapshot> read_snapshot();
     [[nodiscard]] volk::dma::ValueTask<std::string> name_at(uint32_t address);
+    [[nodiscard]] volk::dma::ValueTask<std::string> weapon_for(uint32_t handle);
 
     uint64_t client;
     uint64_t engine;
@@ -46,6 +47,7 @@ private:
     Recoil recoil;
     std::optional<Scope> scope;
     std::unordered_map<uint32_t, std::string> names;
+    std::unordered_map<uint32_t, std::string> weapons;
     volk::dma::IoContext io_context;
 };
 

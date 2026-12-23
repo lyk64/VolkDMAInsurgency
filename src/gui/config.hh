@@ -23,6 +23,7 @@ struct Config {
         bool health_bar{ true };
         bool name{ true };
         bool distance{ true };
+        bool weapon{ true };
         bool fov_arrows{ true };
         bool scope{ true };
     } esp;
